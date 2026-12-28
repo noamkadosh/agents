@@ -1,0 +1,12 @@
+#!/bin/sh
+# Stands in for `ssh -G <host>`: the alias `work` is github.com, any other host is itself. Like ssh,
+# it refuses a name with characters no host has.
+host=$2
+case $host in
+  *[!A-Za-z0-9._-]*)
+    echo 'hostname contains invalid characters' >&2
+    exit 255
+    ;;
+esac
+[ "$host" = work ] && host=github.com
+printf 'user git\nhostname %s\n' "$host"

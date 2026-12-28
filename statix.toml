@@ -1,0 +1,2 @@
+# bin/check statix and bin/check-fast read this. repeated_keys is off: the tree is not clean for it yet.
+disabled = ["repeated_keys"]

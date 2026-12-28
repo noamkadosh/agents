@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stands in for notify-send: one argument per line in $GH_FIXTURES/notified.
+set -eu
+printf '%s\n' "$@" >>"$GH_FIXTURES/notified"
+if [ -e "$GH_FIXTURES/notify-fails" ]; then
+    echo "no notification server" >&2
+    exit 1
+fi

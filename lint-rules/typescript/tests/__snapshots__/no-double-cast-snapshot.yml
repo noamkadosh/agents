@@ -1,0 +1,76 @@
+id: no-double-cast
+snapshots:
+  const a = (v as unknown) as T:
+    labels:
+    - source: (v as unknown) as T
+      style: primary
+      start: 10
+      end: 29
+    - source: unknown
+      style: secondary
+      start: 16
+      end: 23
+    - source: v as unknown
+      style: secondary
+      start: 11
+      end: 23
+    - source: (v as unknown)
+      style: secondary
+      start: 10
+      end: 24
+  const a = v as any as T:
+    labels:
+    - source: v as any as T
+      style: primary
+      start: 10
+      end: 23
+    - source: any
+      style: secondary
+      start: 15
+      end: 18
+    - source: v as any
+      style: secondary
+      start: 10
+      end: 18
+  const a = v as never as T:
+    labels:
+    - source: v as never as T
+      style: primary
+      start: 10
+      end: 25
+    - source: never
+      style: secondary
+      start: 15
+      end: 20
+    - source: v as never
+      style: secondary
+      start: 10
+      end: 20
+  const a = v as unknown as T:
+    labels:
+    - source: v as unknown as T
+      style: primary
+      start: 10
+      end: 27
+    - source: unknown
+      style: secondary
+      start: 15
+      end: 22
+    - source: v as unknown
+      style: secondary
+      start: 10
+      end: 22
+  "const a = { x } as unknown as T":
+    labels:
+    - source: "{ x } as unknown as T"
+      style: primary
+      start: 10
+      end: 31
+    - source: unknown
+      style: secondary
+      start: 19
+      end: 26
+    - source: "{ x } as unknown"
+      style: secondary
+      start: 10
+      end: 26

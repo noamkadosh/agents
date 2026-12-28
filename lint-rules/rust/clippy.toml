@@ -1,0 +1,4 @@
+# Canonical clippy config; the repo-root clippy.toml symlinks here. See docs/adr/0007.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true

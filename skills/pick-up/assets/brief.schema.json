@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pick-up/brief.schema.json",
+  "title": "Morning brief",
+  "description": "One pick-up brief, sent by scripts/write-brief.mjs to the daily brief dashboard API and stored there. Times are display strings in America/Los_Angeles, already labelled. Text fields may hold `inline code` in backticks and nothing else; no HTML, no markdown links.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "date", "tz", "generatedAt", "trigger", "window", "stats", "summary", "nextUp", "goal", "todo", "today", "conflict", "tomorrow", "topics", "prs", "stale", "mail", "ready", "dropped", "couldntSee"],
+  "properties": {
+    "v": { "const": 2, "description": "2 added goal and the item ids checkmarks attach to." },
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "The day the brief ran, America/Los_Angeles. Also the key the dashboard stores it under." },
+    "tz": { "enum": ["PST", "PDT"] },
+    "generatedAt": { "$ref": "#/$defs/text", "description": "When it ran, e.g. \"8:00 AM PST\"." },
+    "trigger": { "enum": ["scheduled", "manual"] },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": { "from": { "$ref": "#/$defs/text" }, "to": { "$ref": "#/$defs/text" } }
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sessions", "topics", "repos"],
+      "properties": { "sessions": { "$ref": "#/$defs/count" }, "topics": { "$ref": "#/$defs/count" }, "repos": { "$ref": "#/$defs/count" } }
+    },
+    "summary": { "$ref": "#/$defs/text", "description": "Two or three plain sentences: what leads today, conflicts, what waits on the user." },
+    "nextUp": {
+      "description": "The next event still ahead today, or null.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["time", "label"],
+          "properties": { "time": { "$ref": "#/$defs/text" }, "label": { "$ref": "#/$defs/text" } }
+        }
+      ]
+    },
+    "goal": {
+      "description": "The current goal from ~/.config/brief/goal.md, or null when that file is missing or empty.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "why", "by", "file", "week", "lastActionDays", "habits", "tasks"],
+          "properties": {
+            "title": { "$ref": "#/$defs/text" },
+            "why": { "$ref": "#/$defs/maybeText" },
+            "by": { "$ref": "#/$defs/maybeText", "description": "Target date and time left, e.g. \"By Mar 31 · 15 weeks left\"." },
+            "file": { "$ref": "#/$defs/text", "description": "Where the goal is set, e.g. \"~/.config/brief/goal.md\"." },
+            "week": {
+              "description": "This Mon–Sun against the weekly target, or null when goal.md sets none.",
+              "oneOf": [
+                { "type": "null" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["unit", "done", "target", "stats"],
+                  "properties": {
+                    "unit": { "$ref": "#/$defs/text", "description": "The plural noun the target counts, e.g. \"applications\"." },
+                    "done": { "$ref": "#/$defs/count" },
+                    "target": { "type": "integer", "minimum": 1 },
+                    "stats": {
+                      "type": "array",
+                      "maxItems": 4,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["n", "label"],
+                        "properties": { "n": { "$ref": "#/$defs/count" }, "label": { "$ref": "#/$defs/text", "description": "The word after the number, already singular or plural: \"applied\", \"reply\", \"interviews\"." } }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "lastActionDays": { "description": "Days since a goal item was last checked off (0 today, 1 yesterday), or null when none in 30 days. From scripts/goal-state.mjs.", "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/count" }] },
+            "habits": {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "label", "count", "streak"],
+                "properties": {
+                  "id": { "$ref": "#/$defs/id" },
+                  "label": { "$ref": "#/$defs/text" },
+                  "count": { "$ref": "#/$defs/maybeText", "description": "How much counts today, e.g. \"3 today\"." },
+                  "streak": { "$ref": "#/$defs/count", "description": "Days in a row it was checked off, up to yesterday. From scripts/goal-state.mjs." }
+                }
+              }
+            },
+            "tasks": { "type": "array", "maxItems": 3, "items": { "$ref": "#/$defs/item" }, "description": "Concrete goal work for today. When there are any, exactly one has \"one\": true." }
+          }
+        }
+      ]
+    },
+    "todo": { "type": "array", "maxItems": 15, "description": "At most 7 secretary items, plus every kept user item.", "items": { "$ref": "#/$defs/item" } },
+    "today": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["time", "title", "where", "prep", "conflictWith"],
+        "properties": {
+          "time": { "$ref": "#/$defs/text" },
+          "title": { "$ref": "#/$defs/text" },
+          "where": { "$ref": "#/$defs/maybeText" },
+          "prep": { "$ref": "#/$defs/maybeText" },
+          "conflictWith": { "$ref": "#/$defs/maybeText", "description": "Short name of the overlapping event, or null." },
+          "allDay": { "const": true, "description": "Holidays only: an all-day row, put first. Its title is the holiday name alone, its time is \"All day\", and it is never counted, never Next up and never overlaps. Leave the key out on every other event." }
+        }
+      }
+    },
+    "conflict": {
+      "description": "The calendar conflict banner, or null.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "text"],
+          "properties": { "title": { "$ref": "#/$defs/text" }, "text": { "$ref": "#/$defs/text" } }
+        }
+      ]
+    },
+    "tomorrow": { "$ref": "#/$defs/text" },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["state", "name", "repo", "place", "where", "sessions"],
+        "properties": {
+          "state": { "enum": ["waiting", "progress", "done"] },
+          "name": { "$ref": "#/$defs/text" },
+          "repo": { "$ref": "#/$defs/maybeText", "description": "owner/name, or null for work outside a repo." },
+          "place": { "$ref": "#/$defs/maybeText", "description": "Where non-repo work happened, e.g. `~/scratch`; null when repo is set." },
+          "where": { "$ref": "#/$defs/text", "description": "waiting: what is needed (no \"Waiting on you:\" prefix). progress: \"<where it stands> → <next move>\". done: the outcome." },
+          "sessions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label", "appId", "claudeLink"],
+              "properties": {
+                "label": { "$ref": "#/$defs/text", "description": "The session's own title cut to three words or fewer; a repeat of an earlier session's title in the same topic is numbered \"2\", \"3\"." },
+                "appId": { "oneOf": [{ "type": "null" }, { "type": "string", "pattern": "^local_" }] },
+                "claudeLink": { "oneOf": [{ "type": "null" }, { "type": "string", "pattern": "^claude://" }] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "prs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["repo", "number", "title", "state", "stateLabel", "move", "url"],
+        "properties": {
+          "repo": { "$ref": "#/$defs/text" },
+          "number": { "type": "integer", "minimum": 1 },
+          "title": { "$ref": "#/$defs/text" },
+          "state": { "enum": ["red", "changes", "running", "merged"] },
+          "stateLabel": { "$ref": "#/$defs/text" },
+          "move": { "$ref": "#/$defs/text", "description": "\"you\", a person, \"CI\", or \"-\" for merged." },
+          "url": { "$ref": "#/$defs/url" }
+        }
+      }
+    },
+    "stale": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["branch", "why"],
+        "properties": { "branch": { "$ref": "#/$defs/text" }, "why": { "$ref": "#/$defs/text" } }
+      }
+    },
+    "mail": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "who", "what", "when", "href"],
+        "properties": {
+          "kind": { "enum": ["waiting", "reply", "fyi"] },
+          "who": { "$ref": "#/$defs/text" },
+          "what": { "$ref": "#/$defs/text" },
+          "when": { "$ref": "#/$defs/text" },
+          "href": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/url" }] }
+        }
+      }
+    },
+    "ready": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tracker", "repo", "items"],
+      "properties": {
+        "tracker": { "type": "boolean" },
+        "repo": { "$ref": "#/$defs/maybeText" },
+        "items": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "title", "why"],
+            "properties": { "id": { "$ref": "#/$defs/text" }, "title": { "$ref": "#/$defs/text" }, "why": { "$ref": "#/$defs/text" } }
+          }
+        }
+      }
+    },
+    "dropped": {
+      "description": "Carried items left out of today's brief, each with the evidence from steps 1-4 that it is done or no longer matters. Empty when nothing was dropped.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "evidence"],
+        "properties": { "text": { "$ref": "#/$defs/text" }, "evidence": { "$ref": "#/$defs/text" } }
+      }
+    },
+    "couldntSee": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "agentRuns": {
+      "description": "What needs fixing in the agent setup: the agentRuns rows of `agent-log agent-runs`, copied as printed. Empty when it printed an empty list. Absent on briefs stored before it existed, and when the command left the field out or failed.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "what", "action"],
+        "properties": {
+          "kind": { "enum": ["check-skipped", "missed-brief", "stopped-run", "repeated-denial", "outlier-run", "false-positive"] },
+          "what": { "$ref": "#/$defs/text" },
+          "action": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "candidates": {
+      "description": "Unanswered suggestions for the agent setup: the candidates of `agent-log agent-runs`, copied as printed. Empty when none is open. Absent on briefs stored before it existed, and when the command left the field out or failed.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "date", "kind", "home", "repo", "text"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^c[0-9]+$" },
+          "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "The day it was added; a dashboard tick is for this id on this day." },
+          "kind": { "$ref": "#/$defs/text" },
+          "home": { "$ref": "#/$defs/text" },
+          "repo": { "$ref": "#/$defs/text" },
+          "text": { "$ref": "#/$defs/text" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "pattern": "^[^<>]*$" },
+    "maybeText": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/text" }] },
+    "count": { "type": "integer", "minimum": 0 },
+    "url": { "type": "string", "pattern": "^(https://|claude://)" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,47}$", "description": "Unique within the brief and kept across days: a carried item keeps its id, so its checkmarks follow it." },
+    "item": {
+      "description": "A to-do or a goal task: one checkable row. An item with source \"user\" may have an empty verb and why and a null link; every other item needs all three.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "verb", "text", "why", "badge", "link", "carried"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "verb": { "type": "string", "pattern": "^[^<>]*$" },
+        "text": { "$ref": "#/$defs/text" },
+        "why": { "type": "string", "pattern": "^[^<>]*$" },
+        "badge": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tone", "label"],
+          "properties": { "tone": { "enum": ["time", "wait", "conflict", "none"] }, "label": { "type": "string" } }
+        },
+        "link": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/link" }] },
+        "source": { "const": "user", "description": "Set on items the user added; carry it through unchanged, with the text verbatim. Absent on the secretary's own items." },
+        "carried": { "description": "Days it has come back unchecked, or null when it is new today.", "oneOf": [{ "type": "null" }, { "type": "integer", "minimum": 1 }] },
+        "goal": { "type": "boolean", "description": "To-do items only: true when it serves the goal." },
+        "one": { "type": "boolean", "description": "Goal tasks only: true on the one thing for today." }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "label", "href"],
+      "properties": {
+        "kind": { "enum": ["event", "thread", "pr", "session"] },
+        "label": { "$ref": "#/$defs/text" },
+        "href": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/url" }] }
+      }
+    }
+  }
+}

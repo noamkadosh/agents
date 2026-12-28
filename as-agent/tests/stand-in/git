@@ -1,0 +1,23 @@
+#!/bin/sh
+# Stands in for git: the origin remote is $FAKE/origin, other remotes are lines of $FAKE/remotes as
+# `git remote -v` prints them; anything else is logged.
+case " $* " in
+  *" remote get-url origin "*)
+    if [ -f "$FAKE/origin-fails" ]; then
+      read -r why <"$FAKE/origin-fails"
+      echo "$why" >&2
+      exit 128
+    fi
+    [ -f "$FAKE/origin" ] || exit 2
+    read -r url <"$FAKE/origin"
+    printf '%s\n' "$url"
+    ;;
+  *" remote -v "*)
+    [ -f "$FAKE/remotes" ] || exit 0
+    while IFS= read -r line; do printf '%s\n' "$line"; done <"$FAKE/remotes"
+    ;;
+  *" config --get-regexp "*) exit 1 ;;
+  *)
+    printf 'git %s\n' "$*" >>"$FAKE/child.log"
+    ;;
+esac

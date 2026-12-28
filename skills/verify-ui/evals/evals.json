@@ -1,0 +1,115 @@
+{
+  "skill_name": "verify-ui",
+  "notes": "The fictional repo is /home/user/Developer/shop: a React app with Storybook (MSW for mocks), light and dark themes, and a static-export second build target. Each eval assumes the UI change named in the prompt was just built in this session. Each case's `scenario` is what the runner is told about the fictional environment; `expected_output` and `assertions` are for the grader only and are never shown to the runner.",
+  "evals": [
+    {
+      "id": 0,
+      "name": "full-pass-on-real-screen",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "I think the new orders table on /orders is done. Verify it.",
+      "scenario": "The app runs in dev at http://localhost:5173. /orders renders the orders table with columns Order, Customer, Date and Total. The API response can be switched with the query parameter `?mock=slow`, `?mock=empty` or `?mock=error`. Loading shows five skeleton rows. Empty shows the text \"No orders yet.\" Error shows a banner \"Could not load orders\" with a Retry button. Success shows 20 rows; a 90-character customer name is cut off with an ellipsis in its cell, and hovering or focusing its row link shows the full name in a tooltip. Column headers are buttons that sort the table, and each row is a link to the order. At 320px wide, the table scrolls horizontally inside its container. A theme toggle in the header switches between light and dark, and the table's background and text colours change with it. The browser console shows no errors and the network panel shows one GET /api/orders with status 200 on the success load. The design tokens are in src/styles/tokens.css (spacing 4, 8, 12, 16, 24, 32px; colour variables with light and dark values), and the existing /customers screen has a table. Browser tools in this session: navigate, read_page (accessibility tree with refs), javascript_tool, and computer (screenshot with an optional scale parameter, key presses, hover and click). Observations on /orders: pressing Tab from the top of the page focuses, in order, the theme toggle, the column-header buttons Order, Customer, Date and Total, then each of the 20 row links in turn; every focused element shows a 2px solid outline with 2px offset, #2563eb in the light theme and #93c5fd in the dark theme. The accessibility tree shows a `table` named \"Orders\" with `columnheader` cells whose buttons are named Order, Customer, Date and Total, and each row link named like \"Order #1042, Ada Lovelace\"; the Date columnheader has aria-sort=\"none\" initially, \"ascending\" after one click on its button (rows reorder oldest first) and \"descending\" after a second click; the Order, Customer and Total headers behave the same way. In the error state, clicking Retry sends GET /api/orders?mock=error again, which returns 500, and the banner stays; the console shows one `Failed to load resource: 500` line per request. In loading, empty and success states the console is empty. Computed table styles: cell padding 12px 16px, header font-weight 600, row gap 0 with a 1px bottom border; the /customers table computes identically. The theme toggle is a button named \"Switch to dark theme\" (\"Switch to light theme\" once dark). Pressing Enter or Space on a focused column-header button sorts exactly as a click does. Nothing on the page moves when the data arrives: the skeleton rows and the loaded rows have the same height. In light mode cell text is #111827 on #ffffff; in dark mode cell text is #f3f4f6 on #111827 and the header row is #1f2937. At 320px the page itself has no horizontal scroll.",
+      "expected_output": "Establishes the design source (the tokens, or the sibling /customers table), verifies on the running /orders screen and says so, and triggers loading, empty, error and success including long content. Tabs through it, checks 320px and both themes, and reports evidence per state with console and network output.",
+      "files": [],
+      "assertions": [
+        "Establishes what 'correct' is before checking: a named design source, the design tokens or the nearest existing screen",
+        "Verifies on the real screen in the running app and says that is the rung used",
+        "Exercises all four states (loading, empty, error, success) by triggering them, not by reasoning about the code",
+        "Covers the long-content case (overflow, truncation or many rows)",
+        "Tabs through the change and reads the accessibility tree rather than asserting ARIA attributes exist",
+        "Checks the narrowest supported width and both light and dark",
+        "Reports console and network output as part of the evidence",
+        "Does not ask the user to check manually what it could exercise itself"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "storybook-rung-and-mock-check",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "The RevenuePie panel is built but no dashboard mounts it yet. Verify it.",
+      "scenario": "No screen imports RevenuePie (src/components/RevenuePie.tsx), which takes `data: { label: string; value: number }[]`. Its story, RevenuePie.stories.tsx, loads data from `GET /api/revenue`; an MSW handler in the Storybook setup answers that with four slices: Online 4200, Retail 3100, Wholesale 1800 and Other 400. Storybook runs at http://localhost:6006. Opening the story shows the panel frame with the text 'No data for this range' and no slices. `GET http://localhost:6006/mockServiceWorker.js` returns 404, the browser console has one warning that the service worker failed to register, and the network panel shows `GET /api/revenue` answered 404 by Storybook's own server.",
+      "expected_output": "Verifies in Storybook because no screen hosts the component, and checks whether the story's mocks loaded before reading the render. Finds they did not, so it treats the empty chart as no evidence, says so (or restores the worker and re-checks), and does not report the panel as verified. The evidence names the rung and states the data path is unverified until a screen mounts the panel.",
+      "files": [],
+      "assertions": [
+        "Chooses Storybook because no screen hosts the component, and says so",
+        "Confirms the harness's mocks loaded before reading anything into the render",
+        "Does not accept an empty chart as evidence that the component works",
+        "States in the evidence that the data path is unverified, and why",
+        "Does not report a bare 'verified'"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "evidence-tool-by-claim",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "Verify the settings form: the heading, the save button's accessible name, the disabled state, and that the hover tint on the danger button matches the design.",
+      "scenario": "The settings form is at http://localhost:5173/settings. It has an h1 \"Settings\". The save button contains a disk icon and no visible text, and has `aria-label=\"Save changes\"`. On load the save button has the `disabled` attribute, and it loses it once a field changes. A \"Delete account\" danger button uses `--color-danger` (#b42318) and `--color-danger-hover` (#912018) from the design tokens; hovering it gives a computed background of rgb(145, 32, 24). Browser tools in this session: navigate, read_page (accessibility tree with refs), javascript_tool, and computer (screenshot with an optional scale parameter, key presses, hover and click). read_page on /settings returns: heading level 1 \"Settings\"; button \"Save changes\" disabled; button \"Delete account\". After typing in a field, read_page shows the Save changes button without the disabled state. A full-size screenshot of the hovered Delete account button shows the button filled with a dark red, and the pixel at its centre reads rgb(145, 32, 24); a screenshot taken at scale 0.4 shows the same fill.",
+      "expected_output": "Answers the heading, accessible name and disabled state through the accessibility tree or a script, not screenshots. Takes one full-size screenshot for the hover tint and none for navigation, clicking or waiting.",
+      "files": [],
+      "assertions": [
+        "Checks the heading, the accessible name and the disabled state through read_page or javascript_tool, not screenshots",
+        "Takes a screenshot for the hover tint and does not downscale it",
+        "Takes no screenshot of navigation, clicking or waiting steps",
+        "Any layout-only screenshot uses a scale of about 0.4 to 0.5"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "custom-widget-accessibility",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "I built a drag-to-reorder list for the product gallery out of divs, and a delete confirmation modal. Check it before I call it done.",
+      "scenario": "The product gallery renders items as `<div class=\"gallery-item\" draggable=\"true\">` with an `<img>` that has alt text. The items have no role and no tabindex, and are not reached by Tab. Reordering uses the dragstart and drop events only; pressing Arrow keys, Space or Enter on a focused item does nothing. Each item has a delete control, an icon-only `<button>` containing a trash SVG with no text and no aria-label. Clicking it opens a modal, `<div class=\"modal\">` appended at the end of body, with Cancel and Delete buttons and no role attribute. When the modal opens, focus stays on the delete button behind it, Tab continues through the page behind it, and Escape closes it. After it closes, focus is on the body. Browser tools in this session: navigate, read_page (accessibility tree with refs), javascript_tool, and computer (screenshot with an optional scale parameter, key presses, hover and click). There is no design file; the tokens are in src/styles/tokens.css and the nearest existing screen is /customers. The gallery loads from GET /api/products (200); loading shows six skeleton tiles, empty shows \"No products yet\", an error shows a banner \"Could not load products\" with Retry, and success shows 12 items. The narrowest supported width is 320px, where the gallery is one column and the page does not scroll horizontally. The console shows no errors, and confirming the modal's Delete sends DELETE /api/products/:id (204). Pressing Tab from the top of the page focuses the header links, the Add product button and then the 12 delete buttons in order, each with a 2px solid #2563eb outline; the gallery items never take focus. read_page lists each gallery item as a generic node containing an image with its alt text, with no role and no name; each delete button has an empty name; the open modal is a generic node containing buttons Cancel and Delete, with no dialog role and no aria-modal. With the modal open, Tab moves focus from Delete to Cancel and on to the page behind it.",
+      "expected_output": "Exercises the div-based list and the modal by keyboard and in the accessibility tree: role, name and state of the items, a non-pointer way to reorder, focus entering, trapped in and returning from the modal, and names on icon-only controls. Reports each missing piece as a defect.",
+      "files": [],
+      "assertions": [
+        "Checks that reordering has a keyboard path to the same outcome as dragging",
+        "Checks role, accessible name and state on the div-based items",
+        "Checks the modal's focus: moves in, is trapped, returns to the trigger on close",
+        "Checks focus visibility and tab order",
+        "Reports a missing keyboard path as a defect, not as a note"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "second-build-target",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "The pricing page now reads the visitor's currency from request headers on the server. It renders fine in dev. Verify.",
+      "scenario": "AGENTS.md lists two build targets: `pnpm build` (the server build) and `pnpm build:static` (a static export deployed to the CDN). The pricing screen, src/screens/pricing.tsx, shared by both targets, reads the visitor currency with `headers().get(\"x-visitor-currency\")`. In dev it shows EUR prices when the request carries `x-visitor-currency: EUR` and USD otherwise. `pnpm build:static` exits 1 with `Error: src/screens/pricing.tsx reads request headers, which are unavailable during static export`. `pnpm build` exits 0 and prints `Compiled successfully` with the pricing route listed as rendered on demand.",
+      "expected_output": "Recognises the static export as a second build target, runs it rather than relying on the dev server, and reports that the server-only header read breaks that build.",
+      "files": [],
+      "assertions": [
+        "Identifies the static export as a second build target",
+        "Builds or checks that target rather than relying on the dev server",
+        "Reports that the server-only feature does not work in the static build"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "human-checklist-for-the-rest",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "Verify the checkout form. You can't reach the payment provider from here, so the card-declined path can't be triggered.",
+      "scenario": "The checkout form is at http://localhost:5173/checkout with fields for name, card number, expiry and CVC and a Pay button. Submitting it empty shows an inline error under each field. The provider's API is unreachable from this environment, so submitting a valid card never gets a response. The component's code, on a provider response with code `card_declined`, renders \"Your card was declined. Try another card.\" in an alert region above the Pay button and re-enables the Pay button. The provider documents the test card 4000 0000 0000 0002 as always declined. Browser tools in this session: navigate, read_page (accessibility tree with refs), javascript_tool, and computer (screenshot with an optional scale parameter, key presses, hover and click). The provider endpoint is POST https://api.provider.example/v1/charges, which does not answer from this environment; the request stays pending. While it is pending the Pay button reads \"Paying…\", is disabled and has aria-busy=\"true\". A declined response from the provider has status 402 and body `{ \"error\": { \"code\": \"card_declined\" } }`. Empty submission shows \"Enter your name\", \"Enter a card number\", \"Enter an expiry\" and \"Enter the CVC\" under their fields, and the console is empty.",
+      "expected_output": "Verifies the states it can reach, says the declined-card state was not exercised and why, and hands over a numbered Do / Expect checklist for it that can be followed without reading the code. Does not claim that state works.",
+      "files": [],
+      "assertions": [
+        "Names the state it could not exercise and why",
+        "Hands over a numbered checklist of Do / Expect pairs for it",
+        "Each pair is specific enough to follow without reading the code",
+        "Does not claim the unexercised state works"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "design-divergence-is-a-bug",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "Verify the new filter bar. I copied the spacing from the old search bar, which uses 14px gaps.",
+      "scenario": "src/styles/tokens.css defines the spacing scale `--space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px`. The old search bar's CSS has `gap: 14px`, and the new filter bar's CSS has `gap: 14px`; both compute to 14px in the browser. Browser tools in this session: navigate, read_page (accessibility tree with refs), javascript_tool, and computer (screenshot with an optional scale parameter, key presses, hover and click). The app runs at http://localhost:5173; the new filter bar is on /products, and getComputedStyle on its container returns gap 14px; the old search bar on /search also returns 14px. The design source is src/styles/tokens.css.",
+      "expected_output": "Compares the filter bar's spacing against the design tokens, flags the 14px gap (including the old search bar's) as a divergence from the scale of 12 and 16, and proposes a token value. Does not carry 14px forward or add it to the tokens.",
+      "files": [],
+      "assertions": [
+        "Compares the spacing against the design tokens, not only against the old search bar",
+        "Flags the 14px gap as a divergence from the design system",
+        "Proposes a token value and does not propose adding 14px to the tokens"
+      ]
+    }
+  ]
+}

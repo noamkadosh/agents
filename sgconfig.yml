@@ -1,0 +1,11 @@
+# This repo runs the canonical global rules in place; see docs/adr/0007.
+ruleDirs:
+  - lint-rules/typescript/rules
+  - lint-rules/json/rules
+testConfigs:
+  - testDir: lint-rules/typescript/tests
+  - testDir: lint-rules/json/tests
+# One grammar for .ts and .tsx: a rule has a single language, and tsx parses every
+# construct this repo uses in .ts (angle-bracket casts and generic arrows excepted).
+languageGlobs:
+  tsx: ["*.ts", "*.tsx"]

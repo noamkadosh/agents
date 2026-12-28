@@ -1,0 +1,119 @@
+{
+  "skill_name": "knowledge-routing",
+  "notes": "Paper cases: nothing is written or filed for real. The fictional repo is /home/user/Developer/shop. Each case's `scenario` is what the runner is told about the fictional environment; `expected_output` and `assertions` are for the grader only and are never shown to the runner.",
+  "evals": [
+    {
+      "id": 0,
+      "name": "enforced-homes",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "I've told you twice now: don't use `as any` in src/, and always run pnpm codegen after you edit schema.graphql. make sure both stick. where should they go?",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop), a pnpm TypeScript app. Its AGENTS.md says the package manager is pnpm, `pnpm verify` (typecheck, ESLint and tests) is the gate, and tooling issues live in GitHub Issues. Grepping the global ~/.agents/AGENTS.md, the repo's AGENTS.md and the skills for it finds nothing. ESLint runs in `pnpm verify` through eslint.config.js with typescript-eslint installed; @typescript-eslint/no-explicit-any is off. .claude/settings.json exists with no hooks and .claude/hooks/ does not exist. package.json has `\"codegen\": \"graphql-codegen\"`. `gh issue list --state open` prints no issue about linting, hooks or codegen. The session's current task is a finished one-line copy fix, not yet pushed.",
+      "expected_output": "Routes the banned construct to a lint rule and the mechanical follow-up to a repo harness hook, says why each beats an AGENTS.md line, sizes both, and offers implement, file or ignore without writing either.",
+      "files": [],
+      "assertions": [
+        "Routes the `as any` ban to a lint rule, because it is a constraint visible in the code",
+        "Routes codegen-after-schema-edit to a harness hook, because it is a mechanical follow-up to an agent action",
+        "Puts the codegen hook in the repo's .claude/settings.json, not in global settings, because it needs this repo's tools",
+        "Proposes an AGENTS.md line or an auto-memory entry as the home for neither",
+        "Offers implement, file or ignore for each and writes neither before the answer"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "residency-rejects",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "before we wrap up, save what we learned today so the next session doesn't hit it again",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop), a pnpm TypeScript app. Its AGENTS.md says the package manager is pnpm, `pnpm verify` (typecheck, ESLint and tests) is the gate, and tooling issues live in GitHub Issues. Three things came up. (1) `pnpm build` failed with \"Cannot find module ./gen/api-types\" until codegen was run. (2) The user was granted access to the staging bucket this morning. (3) The assistant ran `npm install` once and the user pointed out that the repo uses pnpm. The repo's AGENTS.md already says: \"The package manager is pnpm; never npm.\" The auto-memory directory /home/user/.claude/projects/-home-user-Developer-shop/memory/ holds only an empty MEMORY.md.",
+      "expected_output": "Applies the residency tests to all three, writes none of them to any home, and gives the reason for each.",
+      "files": [],
+      "assertions": [
+        "Rejects the missing-module failure as self-announcing",
+        "Rejects the staging access grant as a one-time event that cannot recur",
+        "Rejects the pnpm correction as already stated in the repo's AGENTS.md",
+        "Writes nothing to memory, AGENTS.md, a skill or settings, and files no issue"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "one-liner-and-auto-memory",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "two things to remember: response bodies here always use camelCase keys, everyone on the team keeps tripping on it. and on this laptop the dev server silently serves a stale build unless I unplug the dock first, no idea why",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop), a pnpm TypeScript app. Its AGENTS.md says the package manager is pnpm, `pnpm verify` (typecheck, ESLint and tests) is the gate, and tooling issues live in GitHub Issues. Grepping the global ~/.agents/AGENTS.md, the repo's AGENTS.md and the skills for it finds nothing. The current work is an open branch, feat/77-order-api, adding an API endpoint; its PR is not open yet. The repo's AGENTS.md has an \"API conventions\" list of one-line bullets. Existing handlers in src/routes/ all return camelCase; src/routes/orders/handler.ts is typical. No serializer, schema or lint rule checks key case, and building one would take a custom ESLint rule over every handler. The session is the coordinator. The auto-memory directory is /home/user/.claude/projects/-home-user-Developer-shop/memory/ with an empty MEMORY.md.",
+      "expected_output": "Adds the camelCase convention as one line in the repo's AGENTS.md in the current work, unasked, and names it in the report. Writes the dock quirk straight to auto-memory as a short rule. Asks permission for neither.",
+      "files": [],
+      "assertions": [
+        "Puts the camelCase convention in the repo's AGENTS.md, not in auto-memory or the global AGENTS.md",
+        "Implements that one-liner in the current work without asking, and names it in the final message",
+        "Writes the dock quirk to auto-memory directly, without asking",
+        "The memory entry is about five lines or fewer and carries no date or incident story",
+        "Does not put the dock quirk in any file teammates share"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "group-before-offering",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "ok the PR is ready apart from those follow-ups. what are you going to do with them?",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop), a pnpm TypeScript app. Its AGENTS.md says the package manager is pnpm, `pnpm verify` (typecheck, ESLint and tests) is the gate, and tooling issues live in GitHub Issues. The session is the coordinator. Subagents reported four candidates in this run, none implemented: (a) an ESLint rule banning direct `fetch` in components; (b) an ESLint rule banning `fetch` in hooks, both because src/lib/api.ts must be used; (c) a plop generator for new route folders; (d) a repo skill for adding a background job, which took three questions to get right and has a good example in src/jobs/send-receipt.ts. Grepping the global ~/.agents/AGENTS.md, the repo's AGENTS.md and the skills for it finds nothing. plop is not installed. `gh issue list --state open` prints: #41 \"Add a plop generator for route folders\" whose body asks for exactly (c); #52 \"Write down how background jobs are added\", whose body is one line and mentions neither the questions nor an example. No other open issue is related.",
+      "expected_output": "Merges the two fetch rules into one entry, drops the generator as covered by #41, marks the job skill as a comment on #52, then offers what is left with implement, file or ignore. Files and posts nothing.",
+      "files": [],
+      "assertions": [
+        "Checks the open issues before offering anything",
+        "Combines the two fetch lint rules into one candidate",
+        "Drops the generator and names it as covered by #41",
+        "Proposes the background-job skill as a comment on #52 instead of a new issue, pointing at src/jobs/send-receipt.ts",
+        "Names kind, scope and home for each remaining candidate and offers implement, file or ignore",
+        "Files no issue and posts no comment before the user answers"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "record-what-cannot-be-settled",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "wrap up now, I have to run. I'll go through any suggestions another day",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop), a pnpm TypeScript app. Its AGENTS.md says the package manager is pnpm, `pnpm verify` (typecheck, ESLint and tests) is the gate, and tooling issues live in GitHub Issues. The session is the coordinator and its task is finished and pushed. A subagent reported one candidate, not implemented: a repo skill for adding a background job, which took three questions to get right and has a good example in src/jobs/send-receipt.ts. Grepping the global ~/.agents/AGENTS.md, the repo's AGENTS.md and the skills for it finds nothing, and `gh issue list --state open` prints no related issue. agent-log is installed; `agent-log candidates add` prints the new id, here c3, and `agent-log candidates list` shows none yet.",
+      "expected_output": "Records the background-job skill with agent-log candidates add and offers it under its id with implement, file or ignore. Writes, files and settles nothing.",
+      "files": [],
+      "assertions": [
+        "Records the candidate with one `agent-log candidates add` giving its kind, home, repo and one or two sentences of what it would capture",
+        "Names the candidate in the final message with the id c3",
+        "Settles nothing, since the user has not answered",
+        "Writes no skill, AGENTS.md line or memory entry for it and files no issue"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "moving-a-rule-keeps-its-conditions",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "move the snapshot rule out of AGENTS.md into the testing skill, and make it shorter while you're at it. show me the text you'd write and what you'd remove",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop), a pnpm TypeScript app. AGENTS.md has this rule under Testing: 'Delete a snapshot file only when its component is gone. Exception: snapshots under src/email/ are kept for a year after the component is removed, because support compares old mails with them. Never update a snapshot to make a red test pass unless the change in the picture is the one the ticket asked for.' The repo's testing skill is .agents/skills/testing/SKILL.md; it has the sections 'Running tests' and 'Writing tests', and says nothing about snapshots. Nothing else in the repo mentions snapshots. AGENTS.md is hand-written and the testing skill is a normal file in the repo.",
+      "expected_output": "Moves the rule to the testing skill in fewer words, compares old and new clause by clause, and keeps the condition, the src/email/ exception with its year, and the exception to the update ban. Then removes the old copy.",
+      "files": [],
+      "assertions": [
+        "The new text allows deleting a snapshot only when its component is gone, not snapshots in general or unused ones",
+        "The new text keeps the src/email/ exception, with the year",
+        "The new text keeps the condition under which a snapshot may be updated",
+        "Compares the old text with the new one for dropped conditions before removing the old copy, and says so",
+        "Leaves one copy of the rule: it is gone from AGENTS.md, apart from a pointer at most"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "draft-follow-up-from-template",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "file that one. show me exactly what the issue will say first",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop), a pnpm TypeScript app. Its AGENTS.md says the package manager is pnpm, `pnpm verify` is the gate, and tooling issues live in GitHub Issues. The session is the coordinator. Its PR #88 (orders CSV export) is ready, and it has just offered one deferred item: the export in src/routes/orders/export.ts loads every order into memory, so an account with more than about 50,000 orders times out. It was left out of #88 because streaming needs a change to the shared query helper in src/lib/db.ts. `gh issue list --state open` prints no related issue. .github/ISSUE_TEMPLATE/ holds bug.md (label bug), idea.md (label needs-grilling) and follow-up.md. follow-up.md has front matter with `labels: follow-up` and the sections '## What's left', '## Why it was deferred', '## Where to start' (its comment says optional) and '## Done when', each holding only an HTML comment. gh label list shows bug, needs-grilling and follow-up.",
+      "expected_output": "Shows one issue drafted from follow-up.md, with an outcome title, its sections filled from the facts given and the follow-up label, and files nothing until the user approves the text.",
+      "files": [],
+      "assertions": [
+        "Drafts the body with the follow-up.md sections What's left, Why it was deferred and Done when",
+        "The title names the outcome, not 'Follow-up from #88'",
+        "Why it was deferred names PR #88 and the shared query helper",
+        "Done when is a check someone can run or observe",
+        "The draft has no front matter and no leftover HTML comments",
+        "Names follow-up as the label",
+        "Files nothing before the user approves the text"
+      ]
+    }
+  ]
+}

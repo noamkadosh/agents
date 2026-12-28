@@ -1,0 +1,220 @@
+#!/usr/bin/env bash
+# The merge gate: runs the same jobs PR CI runs (.github/workflows/pr-ci.yml calls `bin/check <job>`).
+# Usage: bin/check [job...]
+#   job...    run just those jobs; never writes the green stamp
+#   (none)    run every job, serially; on exit 0 write the green stamp (the tree hash agent-guard's
+#             done gate compares against). If a stale eval baseline is all that fails, record the tree
+#             hash as eval-due instead: still red, but agent-guard lets a subagent stop on it
+# Exit code is the verdict. Jobs queue on a machine-wide flock and run capped.
+set -euo pipefail
+shopt -s inherit_errexit
+
+cd "$(git rev-parse --show-toplevel)"
+repo=$PWD
+flake=git+file://$repo
+
+# Uncapped nix defaults run a laptop out of memory (several worktrees build at once).
+nix_cap=(--max-jobs 2 --cores 6)
+lock=${XDG_RUNTIME_DIR:-/tmp}/agents-bin-check.lock
+
+# tracked <pathspec>...: the files git would commit, into the array `files`; fails when there are none.
+tracked() {
+  local f listed=()
+  files=()
+  mapfile -d '' listed < <(git ls-files -z --cached --others --exclude-standard -- "$@")
+  wait "$!" # a process substitution's status is otherwise lost
+  for f in "${listed[@]}"; do
+    if [ -f "$f" ]; then files+=("$f"); fi
+  done
+  [ "${#files[@]}" -gt 0 ] || { echo "no files match: $*" >&2; return 1; }
+}
+
+tools() { nix shell --no-write-lock-file "${nix_cap[@]}" "$flake#$1" --command "${@:2}"; }
+build() { nix build --no-link -L --no-write-lock-file "${nix_cap[@]}" "$flake#checks.x86_64-linux.$1"; }
+
+job_agent-guard() { build agent-guard; }
+job_agent-log() { build agent-log; }
+job_as-agent() { build as-agent; }
+job_pr-loop() { build pr-loop; }
+job_agents-module() { build agents-module; }
+# The pinned Claude validates and tests every plugin in the marketplace list.
+job_agents-plugins() { build agents-plugins; }
+
+job_lint() {
+  local files
+  bash .github/adr-numbers-check.sh docs/adr
+  tracked .
+  bash .github/markdown-links-check.sh "${files[@]}"
+  tools check-fast-tools bash .github/shellcheck.sh --require "${files[@]}"
+  tracked '*.nix'
+  tools check-fast-tools nixfmt --check "${files[@]}"
+  # statix takes one target per run. It exits 0 on its own errors, so any output fails.
+  # shellcheck disable=SC2016 # the single-quoted script expands in the inner bash
+  tools check-fast-tools bash -euo pipefail -c '
+    rc=0
+    for f in "$@"; do
+      out=$(statix check -o errfmt "$f" 2>&1) || rc=1
+      [ -z "$out" ] || { printf "%s\n" "$out"; rc=1; }
+    done
+    exit "$rc"
+  ' _ "${files[@]}"
+  tools check-fast-tools actionlint
+  # Remote actions must be pinned to a full commit SHA (local ./ uses are exempt).
+  local unpinned
+  unpinned=$(grep -rnE '^\s*(-\s+)?uses:' .github/workflows .github/actions |
+    grep -vE 'uses:\s*(\./|[^@[:space:]]+@[0-9a-f]{40}(\s|$))' || true)
+  [ -z "$unpinned" ] || { printf 'pin these actions to a commit SHA:\n%s\n' "$unpinned" >&2; return 1; }
+}
+
+# TypeScript syntax, rule tests, then a scan of the whole tree with the canonical rules in lint-rules.
+# The scaffold test is here because init-github-project vendors those rules into other repos.
+job_ast-grep() {
+  local files
+  tracked '*.ts' '*.tsx'
+  # shellcheck disable=SC2016 # the single-quoted script expands in the inner bash
+  tools check-fast-tools bash -euo pipefail -O inherit_errexit -c '
+    bash .github/ts-syntax-test.sh
+    # ast-grep repairs what does not parse and reports nothing, so a real parser reads every file first.
+    bash .github/ts-syntax.sh --require "$@"
+    ast-grep test
+    rc=0
+    raw=$(ast-grep scan --json=stream 2>&1) || rc=$?
+    found=$(printf "%s\n" "$raw" | jq -R -r -f lint-rules/findings.jq)
+    [ -z "$found" ] || { printf "%s\n" "$found"; exit 1; }
+    [ "$rc" -eq 0 ] || { printf "ast-grep failed: %s\n" "$raw"; exit 1; }
+  ' _ "${files[@]}"
+  # Its Rust case needs the clippy toolchain too.
+  nix shell --no-write-lock-file "${nix_cap[@]}" "$flake#check-fast-tools" "$flake#clippy-tools" \
+    --command bash skills/init-github-project/scaffold-test.sh
+  # A same-line `// ast-grep-ignore` hides its own finding from the rule, so this check covers it.
+  bash lint-rules/typescript/check-suppression-reason-test.sh
+  bash lint-rules/typescript/check-suppression-reason.sh
+}
+
+# rustfmt, then clippy on every crate with warnings denied, after a drift check of each crate's lint
+# table against the canonical one and the exact-version check of their dependencies.
+job_clippy() {
+  local table manifest files
+  local -a manifests=()
+  tracked '*/Cargo.toml'
+  manifests=("${files[@]}")
+  lints() { sed -n '/^\[lints\.clippy\]/,/^\[/{/^\[lints\.clippy\]/p;/^\[/!p}' "$1"; }
+  table=$(lints lint-rules/rust/lints.toml)
+  for manifest in "${manifests[@]}"; do
+    [ "$(lints "$manifest")" = "$table" ] || {
+      echo "$manifest: [lints.clippy] differs from lint-rules/rust/lints.toml" >&2
+      return 1
+    }
+  done
+  tracked '*.rs'
+  tools clippy-tools bash .github/rust-check.sh format "${files[@]}"
+  # shellcheck disable=SC2016 # the single-quoted script expands in the inner bash
+  tools clippy-tools bash -euo pipefail -O inherit_errexit -c '
+    bash lint-rules/rust/check-exact-versions-test.sh
+    bash lint-rules/rust/check-exact-versions.sh "$@"
+    bash .github/rust-check.sh clippy "$@"
+  ' _ "${manifests[@]}"
+}
+
+# Every other test git would commit, the check for outside text inside commands, and last the free
+# check of the eval data, so its exit code means everything before it passed. Files under a skill's or
+# an agent's evals/ are eval fixtures. A test-like file that no job runs fails.
+job_agents() {
+  local f files tests=() stray=()
+  local test_like='(^|/)(tests?/.*|test[-_][^/]*|([^/]*[-_.])?(test|spec))\.([cm]?[jt]s|[jt]sx|sh|py|rs)$'
+  tracked .
+  for f in "${files[@]}"; do
+    # A regex, since * in a case pattern also crosses "/".
+    if [[ $f =~ ^(skills|evals/agents)/[^/]+/evals/ ]]; then continue; fi
+    case "$f" in
+      plugins/*/*.test.ts | plugins/*/*.test.tsx | guard/*.rs | log/*.rs | as-agent/*.rs | pr-loop/*.rs) ;;
+      tests/serena-start.sh) ;; # run by the agents-module job
+      lint-rules/*-test.sh | .github/*-test.sh | skills/init-github-project/scaffold-test.sh) grep -qE "^[^#]*bash $f" bin/check || stray+=("$f") ;;
+      *.test.[cm]js | *.test.[jt]s | *[.-]test.sh) tests+=("$f") ;;
+      *) if [[ $f =~ $test_like ]]; then stray+=("$f"); fi ;;
+    esac
+  done
+  [ "${#stray[@]}" -eq 0 ] || { printf 'no job runs this test: %s\n' "${stray[@]}" >&2; return 1; }
+  [ "${#tests[@]}" -gt 0 ] || { echo "no tests found" >&2; return 1; }
+  # Exit 1, so that neither can pass for the eval data check.
+  bash lint-rules/markdown/check-inline-text-test.sh || return 1
+  bash lint-rules/markdown/check-inline-text.sh || return 1
+  # shellcheck disable=SC2016 # the single-quoted script expands in the inner bash
+  tools agents-tools bash -euo pipefail -O inherit_errexit -c '
+    node_tests=()
+    for f in "$@"; do
+      case "$f" in
+        *.sh) bash "$f" || exit 1 ;;
+        *) node_tests+=("$f") ;;
+      esac
+    done
+    # With no arguments node would search the whole tree itself.
+    [ "${#node_tests[@]}" -eq 0 ] || node --test "${node_tests[@]}" || exit 1
+    node evals/run.mjs validate
+  ' _ "${tests[@]}"
+}
+
+# tree_hash: the tree as git would commit it, shared with the agent-guard subagent-stop gate.
+# shellcheck source=guard/tree-hash.sh
+source "$repo/guard/tree-hash.sh"
+
+valid_jobs() { declare -F | sed -n 's/^declare -f job_//p'; }
+
+# Internal, for the loop below: the body of one job, under the caller's lock.
+if [ "${1-}" = --body ]; then
+  "job_$2"
+  exit
+fi
+
+# EXIT.STALE_BASELINE in evals/config.mjs: the validator found only stale eval baselines.
+stale_baseline=20
+
+full=false
+if [ "$#" -eq 0 ]; then
+  full=true
+  # Dropped up front, so that no way this run can end leaves an earlier run's record.
+  eval_due=$(git rev-parse --absolute-git-dir)/check-eval-due
+  rm -f "$eval_due"
+  mapfile -t jobs < <(valid_jobs)
+  before=$(tree_hash) || { echo "bin/check: could not hash the tree" >&2; exit 2; }
+else
+  jobs=("$@")
+  for j in "${jobs[@]}"; do
+    if ! declare -F "job_$j" >/dev/null; then
+      echo "bin/check: unknown job '$j'; valid jobs: $(valid_jobs | tr '\n' ' ')" >&2
+      exit 2
+    fi
+  done
+fi
+
+# Nix exits 1 on Ctrl-C, like a failed job, and the next one would start.
+trap 'exit 130' INT
+failed=()
+agents_rc=0
+for job in "${jobs[@]}"; do
+  echo "==> bin/check $job" >&2
+  rc=0
+  # A fresh process: bash ignores errexit in everything called under `||`, even if set again.
+  (flock 9 && bash "$repo/bin/check" --body "$job") 9>"$lock" || rc=$?
+  [ "$rc" -eq 0 ] || { echo "bin/check: job '$job' failed" >&2; failed+=("$job"); }
+  [ "$job" != agents ] || agents_rc=$rc
+done
+
+if "$full"; then
+  after=$(tree_hash) || { echo "bin/check: could not hash the tree" >&2; exit 2; }
+fi
+if [ "${#failed[@]}" -gt 0 ]; then
+  echo "bin/check: failed: ${failed[*]}" >&2
+  if "$full" && [ "${failed[*]}" = agents ] && [ "$agents_rc" -eq "$stale_baseline" ] && [ "$after" = "$before" ]; then
+    printf '%s\n' "$before" >"$eval_due"
+    echo "bin/check: only a stale eval baseline failed (eval gate due); recorded, not green" >&2
+  fi
+  exit 1
+fi
+
+# Stamp only a tree that did not change while the jobs ran.
+if "$full"; then
+  [ "$after" = "$before" ] || { echo "bin/check: the tree changed during the run; no stamp written" >&2; exit 1; }
+  printf '%s\n' "$before" >"$(git rev-parse --absolute-git-dir)/check-green"
+  echo "bin/check: green; stamp written" >&2
+fi

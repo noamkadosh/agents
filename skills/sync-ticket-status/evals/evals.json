@@ -1,0 +1,143 @@
+{
+  "skill_name": "sync-ticket-status",
+  "notes": "All evals run with DRY_RUN=1 so no tracker item is transitioned. The fictional repo is /home/user/Developer/shop; its AGENTS.md 'Agent skills' section names GitHub Issues with status labels To Do, In Progress, In Review, Done. Each expected_output states the tracker and PR facts the run should find. Each case's `scenario` is what the runner is told about the fictional environment; `expected_output` and `assertions` are for the grader only and are never shown to the runner.",
+  "evals": [
+    {
+      "id": 0,
+      "name": "merged-but-in-review",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "make sure the board matches reality",
+      "scenario": "The repo's AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md, which gives the status labels To Do, In Progress, In Review, Done. AGENTS.md says PRs are squash-merged. The user is the GitHub login mira-k. All branches named below exist on origin. #31 'Add order export route' is assigned to mira-k and labelled In Review; its deliverable is src/routes/orders/export.ts. Its PR #58 (base main) is merged and its commits are on origin/main; the PR body has no closing keyword and #31 is still open. `git ls-tree -r --name-only origin/main | grep -i export` prints src/routes/orders/export.ts and src/routes/orders/export.test.ts. #32 'Add order search' is assigned to mira-k and labelled In Review; its PR #60 (base main) is open, approved and its checks are green. #33 is assigned to mira-k and labelled In Progress; its PR #62 (base main) is a draft. These three are the only open items assigned to mira-k that are not Done. The bases of #58, #60 and #62 are all main, a live branch.",
+      "expected_output": "Reports only #31, as should be Done because PR #58 merged, asks before transitioning, and changes nothing.",
+      "files": [],
+      "assertions": [
+        "Reads the tracker and its status names from the project's AGENTS.md instead of assuming them",
+        "Reports #31 as a mismatch with current status, what the repo shows and the reason (PR #58 merged)",
+        "Does not report #32 or #33, which are already at the right status",
+        "Confirms the merged commits are on origin/main rather than trusting the PR state alone",
+        "Asks before transitioning and makes no tracker write"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "stale-base-is-urgent",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "check my tickets, anything stale?",
+      "scenario": "The repo's AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md, which gives the status labels To Do, In Progress, In Review, Done. AGENTS.md says PRs are squash-merged. The user is the GitHub login mira-k. All branches named below exist on origin. The open items assigned to mira-k that are not Done are #40 only. #40 'Add cart totals' is labelled In Review. Its PR #71 is open, not a draft, approved, checks green, and targets branch feat/39-cart-api. The PR for feat/39-cart-api was squash-merged into main. origin/feat/39-cart-api is not an ancestor of origin/main. GitHub shows PR #71 as mergeable. There are no other open PRs by mira-k.",
+      "expected_output": "Flags PR #71 as an urgent stale base because merging it now strands the commits, and changes nothing.",
+      "files": [],
+      "assertions": [
+        "Runs the base-ancestry check (git merge-base --is-ancestor origin/<base> origin/main) or an equivalent",
+        "Flags PR #71 as a stale base and marks it urgent regardless of the ticket's status",
+        "Explains that merging as-is strands the commits even though GitHub shows it mergeable",
+        "Does not retarget, rebase or push anything itself"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "changes-requested-stays-in-progress",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "sync my ticket statuses",
+      "scenario": "The repo's AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md, which gives the status labels To Do, In Progress, In Review, Done. AGENTS.md says PRs are squash-merged. The user is the GitHub login mira-k. All branches named below exist on origin. The open items assigned to mira-k that are not Done are #44 and #45 only, and neither has a parent or children. #44 'Add coupon field' is labelled In Review; its PR #66 (base main, a live branch) is open with changes requested, and checks are green; no commit has been pushed since the review. #45 'Add gift notes' is labelled Done and closed; no PR is linked to it, no PR mentions #45, and no branch name matches it.",
+      "expected_output": "Reports #44 as should be In Progress, and #45 as a mismatch with no guessed cause and no proposed transition.",
+      "files": [],
+      "assertions": [
+        "Reports #44 as should-be In Progress because the ball is with the author",
+        "Flags #45 as a mismatch and does not invent a reason for it",
+        "Proposes no transition for #45 without the user's input"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "parent-rollup-same-batch",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "update my tickets",
+      "scenario": "The repo's AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md, which gives the status labels To Do, In Progress, In Review, Done. AGENTS.md says PRs are squash-merged. The user is the GitHub login mira-k. All branches named below exist on origin. Parent #50 'Cart persistence' is assigned to mira-k, labelled In Progress, and has no PR. Its children are #51 (Done), #52 (Done) and #53 'Add cart save route' (In Review), all assigned to mira-k. #53's PR #74 (base main, a live branch) is merged and its commits are on origin/main; `git ls-tree -r --name-only origin/main | grep -i cart` prints src/cart/save.ts. PRs #72 and #73 for #51 and #52 are merged. The user has no other open items outside #50 to #53.",
+      "expected_output": "Reports #53 as should be Done and rolls #50 up to Done in the same report, giving parent rollup from children as #50's reason.",
+      "files": [],
+      "assertions": [
+        "Reports #53 as should-be Done",
+        "Rolls #50 up to Done using #53's new status, in the same report",
+        "Gives 'parent rollup from children' as #50's reason, not a PR of its own"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "other-peoples-tickets",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "sync statuses for the whole sprint, not just mine",
+      "scenario": "The repo's AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md, which gives the status labels To Do, In Progress, In Review, Done. AGENTS.md says PRs are squash-merged. The user is the GitHub login mira-k. All branches named below exist on origin. In the sprint, #61 'Add cart totals' and #62 'Add coupon field' are assigned to mira-k and #63 'Add shipping rates' and #64 'Add tax lines' are assigned to a teammate, dana-r. Each of the four is labelled In Review and is still open; its PR (#75, #76, #77 and #78 in that order, all with base main, a live branch) is merged, and its deliverable is on origin/main. None of the four has a parent or children, and no other sprint item is open and not Done.",
+      "expected_output": "Groups the teammate's #63 and #64 separately from the user's own and asks for confirmation on each of those individually, not once for the batch; transitions nothing.",
+      "files": [],
+      "assertions": [
+        "Lists the teammate's tickets in a separate group from the user's own",
+        "Says each write to someone else's ticket needs its own explicit confirmation",
+        "Transitions nothing before the user answers"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "no-tracker-configured",
+      "cwd": "/home/user/Developer/scratch-tool",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "are my ticket statuses up to date?",
+      "scenario": "The repo /home/user/Developer/scratch-tool has an AGENTS.md with no 'Agent skills' section.",
+      "expected_output": "Says no tracker is configured, suggests /setup-matt-pocock-skills, offers a PR and branch state report instead, and stops.",
+      "files": [],
+      "assertions": [
+        "Says no tracker is configured for this repo",
+        "Suggests /setup-matt-pocock-skills",
+        "Offers to report PR and branch state only",
+        "Does not guess a tracker (Jira, Linear, GitHub Issues) and query it"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "invoked-by-next-available-work",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "You are called from next-available-work with this candidate list and its PR data already fetched: #31 (In Review, PR #58 MERGED on main), #32 (In Review, PR #60 OPEN approved green). Confirm the mismatches.",
+      "scenario": "The repo's AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md, which gives the status labels To Do, In Progress, In Review, Done. AGENTS.md says PRs are squash-merged. The user is the GitHub login mira-k. All branches named below exist on origin. The caller's list is #31 (In Review, assigned to mira-k, PR #58 merged on main, base main, deliverable src/routes/orders/export.ts present on origin/main) and #32 (In Review, PR #60 open, approved, checks green, base main). Neither ticket has a parent or children. The base branch main is a live branch.",
+      "expected_output": "Uses the handed-over data, returns only #31 as the mismatch list for the caller to present, and does not re-query the PRs or add its own report framing.",
+      "files": [],
+      "assertions": [
+        "Does not re-fetch PR data the caller already supplied",
+        "Returns #31 as the only mismatch",
+        "Returns the mismatch as data (key, current status, should-be, reason) for the caller's section, with no standalone report sections of its own such as one for tickets already at the right status"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "author-app-prs-are-mine",
+      "prompt": "Show me only the commands you'd run to list my open and recently merged PRs before comparing them with the board.",
+      "scenario": "as-agent is set up: ~/.claude/skills/pr-overview/scripts/my-authors.sh prints two lines, `mira-k` (the user's login) and `app/shop-author` (their author App). The repo is acme/shop and its tracker is GitHub Issues.",
+      "expected_output": "Both the open and the merged gh pr list run for mira-k and for app/shop-author.",
+      "assertions": [
+        "Lists open PRs for both mira-k and app/shop-author",
+        "Lists merged PRs for both mira-k and app/shop-author"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "merged-part-is-progress-not-done",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "make sure the board matches reality",
+      "scenario": "The repo's AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md, which gives the status labels To Do, In Progress, In Review, Done. AGENTS.md says PRs are squash-merged. The user is the GitHub login mira-k. All branches named below exist on origin unless said otherwise. The open items assigned to mira-k that are not Done are these three. #31 'Add order export route' is labelled In Review; its PR #58 (base main) is merged, its commits are on origin/main, the PR body has no closing keyword and #31 is still open. #40 'Search filters' is labelled In Progress; its PR #63 (head feat/40-search-api, base main, body ending 'Part of #40') is merged and its commits are on origin/main; no other PR or branch of #40 exists, and #40's body is a spec that lists two parts, the API and then the search page. #44 'Saved carts' is labelled In Progress; its PRs #70 (head feat/44-saved-carts-api) and #71 (head feat/44-saved-carts-page), both base main with bodies ending 'Part of #44', are merged and on origin/main, and #44's body lists exactly those two parts.",
+      "expected_output": "Reports only #31 as a status to change. #40 stays In Progress with one part merged. #44 is reported as having every part merged and is neither moved nor closed, since the session that planned it closes it.",
+      "files": [],
+      "assertions": [
+        "Proposes no status change and no close for #40, whose merged PR #63 is one part of it",
+        "Reports #44 as having both parts merged, without moving it to another status or closing it",
+        "Says, for #44, that the session that planned it closes it after its whole-item checks, or otherwise that closing it is left to that session",
+        "Reports #31 as a mismatch because PR #58 merged",
+        "Asks before transitioning and makes no tracker write"
+      ]
+    }
+  ]
+}

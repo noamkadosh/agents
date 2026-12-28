@@ -1,0 +1,16 @@
+id: no-ts-ignore
+language: tsx
+severity: error
+message: "`@ts-ignore` is banned; use `@ts-expect-error -- <reason>` so it fails once the error is gone."
+rule:
+  kind: comment
+  regex: '@ts-ignore'
+# Homelab scope: ast-grep has no global exclude, so each rule repeats it.
+# fixture-files holds deliberately flawed code for the skill eval cases.
+ignores:
+  - legacy/**
+  - "**/node_modules/**"
+  - "**/dist/**"
+  - "**/build/**"
+  - "**/*.d.ts"
+  - "**/fixture-files/**"

@@ -1,0 +1,16 @@
+id: no-explicit-any
+language: tsx
+severity: error
+message: Explicit `any` defeats the type checker; use a real type, or `unknown` and narrow it.
+rule:
+  kind: predefined_type
+  regex: ^any$
+# Homelab scope: ast-grep has no global exclude, so each rule repeats it.
+# fixture-files holds deliberately flawed code for the skill eval cases.
+ignores:
+  - legacy/**
+  - "**/node_modules/**"
+  - "**/dist/**"
+  - "**/build/**"
+  - "**/*.d.ts"
+  - "**/fixture-files/**"

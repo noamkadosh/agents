@@ -1,0 +1,121 @@
+[
+  {
+    "number": 101,
+    "title": "CART-02 — Supplier and stock feeds",
+    "state": "open",
+    "status": "status:in-progress",
+    "assignee": "mira-k",
+    "parent": null,
+    "milestone": "Sprint 14",
+    "in_current_scope": true,
+    "is_parent": true,
+    "sub_issues": [
+      121,
+      122,
+      123,
+      124
+    ],
+    "links": [],
+    "body": ""
+  },
+  {
+    "number": 102,
+    "title": "CART-04 — Staff tools",
+    "state": "open",
+    "status": "status:in-progress",
+    "assignee": "dana-r",
+    "parent": null,
+    "milestone": "Sprint 14",
+    "in_current_scope": true,
+    "is_parent": true,
+    "sub_issues": [
+      126,
+      130,
+      133,
+      134
+    ],
+    "links": [],
+    "body": ""
+  },
+  {
+    "number": 103,
+    "title": "CART-05 — Saved carts",
+    "state": "open",
+    "status": "status:in-progress",
+    "assignee": "mira-k",
+    "parent": null,
+    "milestone": "Sprint 14",
+    "in_current_scope": true,
+    "is_parent": true,
+    "sub_issues": [
+      127,
+      128,
+      129,
+      131
+    ],
+    "links": [],
+    "body": ""
+  },
+  {
+    "number": 104,
+    "title": "CART-03 — Price visibility",
+    "state": "open",
+    "status": "status:todo",
+    "assignee": "mira-k",
+    "parent": null,
+    "milestone": "Sprint 14",
+    "in_current_scope": true,
+    "is_parent": true,
+    "sub_issues": [
+      125
+    ],
+    "links": [],
+    "body": ""
+  },
+  {
+    "number": 105,
+    "title": "CART-00 — Tooling",
+    "state": "open",
+    "status": "status:in-progress",
+    "assignee": "dana-r",
+    "parent": null,
+    "milestone": "Sprint 14",
+    "in_current_scope": true,
+    "is_parent": true,
+    "sub_issues": [
+      135
+    ],
+    "links": [],
+    "body": ""
+  },
+  {
+    "number": 142,
+    "title": "CART-07 — Promotions admin",
+    "state": "open",
+    "status": "status:todo",
+    "assignee": null,
+    "parent": null,
+    "milestone": null,
+    "in_current_scope": false,
+    "is_parent": true,
+    "sub_issues": [
+      141
+    ],
+    "links": [],
+    "body": ""
+  },
+  {
+    "number": 141,
+    "title": "CART-07-T1 — PromotionsPanel",
+    "state": "open",
+    "status": "status:todo",
+    "assignee": null,
+    "parent": 142,
+    "milestone": null,
+    "in_current_scope": false,
+    "is_parent": false,
+    "sub_issues": [],
+    "links": [],
+    "body": "Admin panel to create and schedule promotions.\n\n## Dependencies\n\n* **Blocked by:** none\n* **Coordinates with:** CART-03-T4\n"
+  }
+]

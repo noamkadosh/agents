@@ -1,0 +1,19 @@
+id: require-suppression-reason
+language: tsx
+severity: error
+message: A suppression needs a reason; write `-- <why>` after it.
+rule:
+  kind: comment
+  all:
+    - regex: ast-grep-ignore|@ts-expect-error
+    - not:
+        regex: \s--\s+\S
+# Homelab scope: ast-grep has no global exclude, so each rule repeats it.
+# fixture-files holds deliberately flawed code for the skill eval cases.
+ignores:
+  - legacy/**
+  - "**/node_modules/**"
+  - "**/dist/**"
+  - "**/build/**"
+  - "**/*.d.ts"
+  - "**/fixture-files/**"

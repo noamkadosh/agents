@@ -1,0 +1,26 @@
+id: require-suppression-reason
+snapshots:
+  "// @ts-expect-error\nconst a: number = 'x'":
+    labels:
+    - source: // @ts-expect-error
+      style: primary
+      start: 0
+      end: 19
+  "// @ts-expect-error: upstream\nconst a: number = 'x'":
+    labels:
+    - source: "// @ts-expect-error: upstream"
+      style: primary
+      start: 0
+      end: 29
+  "// ast-grep-ignore\nconst a = 1":
+    labels:
+    - source: // ast-grep-ignore
+      style: primary
+      start: 0
+      end: 18
+  "// ast-grep-ignore: no-explicit-any":
+    labels:
+    - source: "// ast-grep-ignore: no-explicit-any"
+      style: primary
+      start: 0
+      end: 35

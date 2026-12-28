@@ -1,0 +1,104 @@
+{
+  "runs": 3,
+  "skipped": {
+    "error": 0,
+    "peeked": 0
+  },
+  "passRate": {
+    "mean": 0.9459459459459459,
+    "min": 0.9459459459459459,
+    "max": 0.9459459459459459
+  },
+  "medianCost": 0.9273972000000001,
+  "medianTurns": 37,
+  "minCost": 0.9220406,
+  "minTurns": 36,
+  "models": {
+    "run": "sonnet",
+    "grader": "opus"
+  },
+  "commit": "08cb94e57118fbc6ba0166732dd146931fec1ecf",
+  "casesHash": "4af7c6638c325a78ed766a4e76620ee66d8a7760878869140f579de56d86220e",
+  "cases": {
+    "0": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.0881582,
+      "medianTurns": 3
+    },
+    "1": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.0923555,
+      "medianTurns": 4
+    },
+    "2": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.09385659999999998,
+      "medianTurns": 4
+    },
+    "3": {
+      "runs": 3,
+      "passRate": {
+        "mean": 0.75,
+        "min": 0.75,
+        "max": 0.75
+      },
+      "medianCost": 0.08985749999999999,
+      "medianTurns": 4
+    },
+    "4": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.0775907,
+      "medianTurns": 2
+    },
+    "5": {
+      "runs": 3,
+      "passRate": {
+        "mean": 0.6666666666666666,
+        "min": 0.6666666666666666,
+        "max": 0.6666666666666666
+      },
+      "medianCost": 0.2555796,
+      "medianTurns": 12
+    },
+    "6": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.0988386,
+      "medianTurns": 4
+    },
+    "7": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.1186463,
+      "medianTurns": 6
+    }
+  }
+}

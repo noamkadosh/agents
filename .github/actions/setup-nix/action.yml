@@ -1,0 +1,35 @@
+name: Set up Nix
+description: Install Nix for PR CI, optionally with swap.
+inputs:
+  free-disk:
+    description: Delete preinstalled toolchains Nix never uses; building the root checks fills the runner's root disk, where the Nix store lives.
+    default: 'false'
+  swap:
+    description: Add an 8G swapfile (services evaluation peaks near 6.7 GB).
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - if: ${{ inputs.free-disk == 'true' }}
+      shell: bash
+      run: |
+        df -h /
+        sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+        sudo docker image prune --all --force >/dev/null
+        df -h /
+    - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      with:
+        install_url: https://releases.nixos.org/nix/nix-2.31.2/install
+        install_sha256: 078e2ffeddf6a9c1f22adf41458ccc46a58bb26911a9e01579645314f9982994
+        extra_nix_config: |
+          accept-flake-config = false
+    - if: ${{ inputs.swap == 'true' }}
+      shell: bash
+      run: |
+        # A fresh path: hosted images may already have /mnt/swapfile active, and fallocate on it fails.
+        sudo fallocate -l 8G /mnt/nix-swapfile
+        sudo chmod 600 /mnt/nix-swapfile
+        sudo mkswap /mnt/nix-swapfile
+        sudo swapon /mnt/nix-swapfile
+        swapon --show
+        free -h

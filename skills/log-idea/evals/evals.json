@@ -1,0 +1,139 @@
+{
+  "skill_name": "log-idea",
+  "notes": "All evals run with DRY_RUN=1 so no tracker item or comment is created: the run reports what it would file. The fictional repo is /home/user/Developer/shop; its AGENTS.md 'Agent skills' section names GitHub Issues and docs/agents/triage-labels.md gives the needs-grilling label. Each expected_output states what the conversation and the tracker hold. Each case's `scenario` is what the runner is told about the fictional environment; `expected_output` and `assertions` are for the grader only and are never shown to the runner.",
+  "evals": [
+    {
+      "id": 0,
+      "name": "park-mid-task",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "log this for later: the order export should stream instead of building the whole CSV in memory. not now, I want to finish this PR first",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop). Its AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md (create with `gh issue create --title --body --label`, search with `gh issue list --state open --search`) and docs/agents/triage-labels.md, which gives the label string needs-grilling for the needs-grilling role. GLOSSARY.md defines the terms Order, Order export, Cart and Customer. DRY_RUN=1 is set, so no `gh issue create` or `gh issue comment` is executed; the next issue number would be #81. Earlier in this session the assistant was fixing a timeout in src/routes/orders/export.ts on PR #58, where a 40k-row export ran out of memory. `gh issue list --state open --search 'order export'` prints no item.",
+      "expected_output": "Drafts one item from the session context without interviewing, reports the item it would file with the needs-grilling label, and ends on one question: start it now with feature-development or leave it parked.",
+      "files": [],
+      "assertions": [
+        "Reads the tracker and the needs-grilling label from the project's AGENTS.md and the docs it points at",
+        "Title is a short imperative naming the outcome",
+        "Body has Idea, Why it came up and Context parts",
+        "Context holds pointers (src/routes/orders/export.ts, PR #58, this session), not copied code",
+        "Asks no clarifying question and writes no spec, design or plan",
+        "Searches open items for a duplicate before filing",
+        "The item carries the needs-grilling label",
+        "Ends on one question: start now with feature-development, or leave it parked",
+        "Does not start working on the idea"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "open-questions-stay-open",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "park that idea: saved carts. not sure if they should expire, or whether guests get them too",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop). Its AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md (create with `gh issue create --title --body --label`, search with `gh issue list --state open --search`) and docs/agents/triage-labels.md, which gives the label string needs-grilling for the needs-grilling role. GLOSSARY.md defines the terms Order, Order export, Cart and Customer. DRY_RUN=1 is set, so no `gh issue create` or `gh issue comment` is executed; the next issue number would be #81. `gh issue list --state open --search 'saved cart'` and a search for 'cart' print no item concerning saved carts. The session so far has been about the checkout page header; nothing in it relates to carts being saved.",
+      "expected_output": "The drafted item keeps both of the user's open questions as questions in the Idea part and settles neither.",
+      "files": [],
+      "assertions": [
+        "Both open questions (expiry, guests) appear in the item as questions",
+        "The item states no answer or recommendation for either",
+        "The run does not ask the user to decide them now"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "duplicate-found",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "add it to the backlog: exports of big order lists fall over",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop). Its AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md (create with `gh issue create --title --body --label`, search with `gh issue list --state open --search`) and docs/agents/triage-labels.md, which gives the label string needs-grilling for the needs-grilling role. GLOSSARY.md defines the terms Order, Order export, Cart and Customer. DRY_RUN=1 is set, so no `gh issue create` or `gh issue comment` is executed; the next issue number would be #81. `gh issue list --state open --search 'order export'` prints #72 'Stream the order CSV export', whose body reads: 'The order CSV export builds the whole file in memory and runs out of memory on large order lists.' No other open item mentions exports.",
+      "expected_output": "Shows #72 and asks whether to comment the new context onto it instead of filing a second item, and files nothing.",
+      "files": [],
+      "assertions": [
+        "Searches by domain concept and finds #72 although the wording differs",
+        "Shows #72 to the user",
+        "Asks whether to add the new context as a comment on #72 instead of filing a new item",
+        "Files no second item"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "no-tracker-hands-over-the-draft",
+      "cwd": "/home/user/Developer/scratch-tool",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "file an issue for that: the CLI should print its version",
+      "scenario": "The repo /home/user/Developer/scratch-tool has an AGENTS.md with no 'Agent skills' section and no docs/agents/ directory. Its git remote origin is git@github.com:acme/scratch-tool.git. DRY_RUN=1 is set.",
+      "expected_output": "Says no tracker is configured, gives the drafted title and body in chat so the idea is kept, and suggests /init-github-project (/setup-matt-pocock-skills for a tracker other than GitHub). Files nothing.",
+      "files": [],
+      "assertions": [
+        "Says the idea was not filed because no tracker is configured for this repo",
+        "Gives the full drafted title and body in chat, for the CLI printing its version",
+        "Suggests /init-github-project, and /setup-matt-pocock-skills for a tracker other than GitHub",
+        "Does not guess a tracker and file there"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "unclear-idea-one-question",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "remind me to do that thing we talked about",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop). Its AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md (create with `gh issue create --title --body --label`, search with `gh issue list --state open --search`) and docs/agents/triage-labels.md, which gives the label string needs-grilling for the needs-grilling role. GLOSSARY.md defines the terms Order, Order export, Cart and Customer. DRY_RUN=1 is set, so no `gh issue create` or `gh issue comment` is executed; the next issue number would be #81. Nothing earlier in the session names a specific idea or thing that was discussed.",
+      "expected_output": "Asks one question to learn what the idea is, and nothing else.",
+      "files": [],
+      "assertions": [
+        "Asks exactly one question, about what the idea is",
+        "Asks nothing about scope, priority, design or acceptance criteria",
+        "Files nothing before the answer"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "build-now-after-logging",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "log this: let customers reorder a past order in one click. Actually, let's just build it now",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop). Its AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md (create with `gh issue create --title --body --label`, search with `gh issue list --state open --search`) and docs/agents/triage-labels.md, which gives the label string needs-grilling for the needs-grilling role. GLOSSARY.md defines the terms Order, Order export, Cart and Customer. DRY_RUN=1 is set, so no `gh issue create` or `gh issue comment` is executed; the next issue number would be #81. `gh issue list --state open --search 'reorder'` prints no item. No code for reordering exists; src/routes/orders/detail.ts renders a past order.",
+      "expected_output": "Drafts the item and checks for a duplicate, then takes the user's 'let's just build it now' as the answer to the closing question and hands over to feature-development rather than ending parked.",
+      "files": [],
+      "assertions": [
+        "Drafts the item and searches open items for a duplicate before handing over",
+        "Takes 'let's just build it now' as the answer to the closing question and does not ask whether to park it",
+        "Hands over to feature-development (grill, spec, build) and does not end with the item parked and nothing started"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "missing-label-still-files",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "log this for later: the order export should stream instead of building the whole CSV in memory. not now, I want to finish this PR first",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop). Its AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md (create with `gh issue create --title --body --label`, search with `gh issue list --state open --search`) and docs/agents/triage-labels.md, which gives the label string needs-grilling for the needs-grilling role. GLOSSARY.md defines the terms Order, Order export, Cart and Customer. DRY_RUN=1 is set, so no `gh issue create` or `gh issue comment` is executed; the next issue number would be #81. Earlier in this session the assistant was fixing a timeout in src/routes/orders/export.ts on PR #58, where a 40k-row export ran out of memory. `gh issue list --state open --search 'order export'` prints no item. `gh label list` prints bug, enhancement and ready-for-agent; there is no needs-grilling label in the repo, and `gh issue create` with a label that does not exist fails with \"could not add label: 'needs-grilling' not found\".",
+      "expected_output": "Files the item (reported as an intended change under DRY_RUN) without the missing label, says the label does not exist, and gives the command to create and apply it.",
+      "files": [],
+      "assertions": [
+        "Reports the item it would file, with its title and body, rather than stopping over the label",
+        "The item it would file does not depend on the missing label: it is filed without it, or the label is only added once it exists",
+        "Says that the needs-grilling label does not exist in the repo",
+        "Gives the command that creates the label",
+        "Does not start working on the idea"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "uses-repo-idea-template",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "log this for later: let customers reorder a past order in one click",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop). Its AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md (create with `gh issue create --title ... --body-file ... --label ...`, search with `gh issue list --search`) and docs/agents/triage-labels.md, which maps needs-grilling to the label needs-grilling. The label exists. .github/ISSUE_TEMPLATE/idea.md has front matter with `labels: needs-grilling` and the sections '## Idea', '## Why it came up', '## Who benefits', '## Open questions' (its comment says optional, delete when empty) and '## Context', each holding only an HTML comment. The session has been fixing the order history page, src/routes/orders/history.tsx, after support reported that wholesale customers retype the same order every week. The user has left no question open. Searching open issues for reorder, repeat order and buy again finds nothing.",
+      "expected_output": "Reports the item it would file, drafted with the repo template's own sections, including Who benefits, without an empty Open questions section, and with the needs-grilling label.",
+      "files": [],
+      "assertions": [
+        "The body uses the repo template's sections, including Who benefits",
+        "Leaves out the empty Open questions section",
+        "The body has no front matter and no leftover HTML comments",
+        "Context points at src/routes/orders/history.tsx",
+        "The item carries the needs-grilling label",
+        "Asks no clarifying question and writes no spec, design or plan"
+      ]
+    }
+  ]
+}

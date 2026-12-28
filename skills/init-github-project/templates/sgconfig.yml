@@ -1,0 +1,8 @@
+# Starter lint rules in lint-rules/; run them with lint-rules/check.sh.
+ruleDirs:
+@RULEDIRS@
+testConfigs:
+@TESTDIRS@
+# A rule has one language, so .ts reaches the tsx rules only through this.
+languageGlobs:
+  tsx: ["*.ts", "*.tsx"]

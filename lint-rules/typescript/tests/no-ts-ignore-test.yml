@@ -1,0 +1,7 @@
+id: no-ts-ignore
+valid:
+  - "// @ts-expect-error -- reason\nconst a: number = 'x'"
+  - "const a = 1"
+invalid:
+  - "// @ts-ignore\nconst a: number = 'x'"
+  - "// @ts-ignore -- reason\nconst a: number = 'x'"

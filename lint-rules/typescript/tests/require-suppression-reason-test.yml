@@ -1,0 +1,10 @@
+id: require-suppression-reason
+valid:
+  - "// ast-grep-ignore: no-explicit-any -- legacy payload"
+  - "// @ts-expect-error -- upstream typing bug\nconst a: number = 'x'"
+  - "// plain comment"
+invalid:
+  - "// ast-grep-ignore\nconst a = 1"
+  - "// ast-grep-ignore: no-explicit-any"
+  - "// @ts-expect-error\nconst a: number = 'x'"
+  - "// @ts-expect-error: upstream\nconst a: number = 'x'"

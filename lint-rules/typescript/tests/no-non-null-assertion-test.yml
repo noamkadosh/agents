@@ -1,0 +1,12 @@
+id: no-non-null-assertion
+valid:
+  - "const n = user?.name"
+  - "if (a != null && b !== undefined) {}"
+  - "const flag = !ready"
+  - "const r = await sql<{ a: string }>`p`.execute(db)"
+  - "const n = user?.profile?.name ?? 'x'"
+invalid:
+  - "const n = user!.name"
+  - "const el = document.getElementById('x')!"
+  - "foo(bar!)"
+  - "const v = map.get(k)!.value"

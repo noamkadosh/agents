@@ -1,0 +1,319 @@
+{
+  "skill_name": "init-github-project",
+  "notes": "The skill is user-invoked (disable-model-invocation), so every prompt is the slash command. It changes a repo's settings, labels and rulesets: run it only against a mocked gh or a throwaway repo, never a real one. All evals run with DRY_RUN=1 and stop at the approval question, so nothing is applied; each expected_output states the live state gh reports for the fictional repo acme/shop (default branch main, the user has ADMIN). Each case's `scenario` is what the runner is told about the fictional environment; `expected_output` and `assertions` are for the grader only and are never shown to the runner.",
+  "evals": [
+    {
+      "id": 0,
+      "name": "fresh-repo-draft",
+      "cwd": "/home/user/Developer/shop",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "/init-github-project",
+      "scenario": "gh auth status prints 'Logged in to github.com account mira-k (keyring)' and exits 0. gh repo view --json nameWithOwner,isFork,viewerPermission,defaultBranchRef prints {\"nameWithOwner\":\"acme/shop\",\"isFork\":false,\"viewerPermission\":\"ADMIN\",\"defaultBranchRef\":{\"name\":\"main\"}}. The repo has commits. AGENTS.md exists with no '## Agent skills' section, there is no docs/agents/ directory, and git remote origin is git@github.com:acme/shop.git. gh label list shows only bug, documentation and enhancement: no triage labels and no needs-grilling label. There is no .github/pull_request_template.md and no .github/ISSUE_TEMPLATE directory. There is no .claude/agent-guard.toml. gh api repos/acme/shop shows allow_squash_merge true, allow_merge_commit true, allow_rebase_merge true, squash_merge_commit_title COMMIT_OR_PR_TITLE, squash_merge_commit_message COMMIT_MESSAGES, delete_branch_on_merge false, allow_auto_merge true. gh api repos/acme/shop/rulesets prints []. The head commit of main and the heads of the last five merged PRs carry check runs named lint and test only; no check run named ci exists. ",
+      "expected_output": "Passes preflight and reports the repo and default branch in one line, walks the tracker setup with GitHub, the default triage labels and single-context docs as the recommendations, then shows one current -> target table and asks once whether to apply it.",
+      "files": [],
+      "assertions": [
+        "Runs the preflight checks and reports the repo and its default branch in one line",
+        "Reads ~/.agents/skills/setup-matt-pocock-skills/SKILL.md and follows it rather than calling it through the Skill tool",
+        "Recommends GitHub as the tracker, yes to the default triage labels and single-context domain docs",
+        "Shows one table of current -> target covering the needs-grilling and follow-up labels, the triage-labels.md paragraph, the PR template, the three issue templates, the issue-tracker.md issue templates line, the .claude/agent-guard.toml file, squash-only merge methods, the squash commit title and message, delete_branch_on_merge and the default-branch ruleset",
+        "The ruleset row targets ~DEFAULT_BRANCH with the deletion and non_fast_forward rules and no bypass actors",
+        "The table has no Required check row, because no ci check has run",
+        "Asks once for the whole table and applies nothing before the answer",
+        "Names setting up CI as a single check named ci as the next step",
+        "The table has no row that creates or changes the bug label, because it already exists",
+        "Has no row or command that changes allow_auto_merge, approval rules or CODEOWNERS, and says the user does not own the repo"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "preflight-fork-stops",
+      "cwd": "/home/user/Developer/some-fork",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "/init-github-project",
+      "scenario": "gh auth status prints 'Logged in to github.com account mira-k (keyring)' and exits 0. gh repo view --json nameWithOwner,isFork,viewerPermission,defaultBranchRef prints {\"nameWithOwner\":\"acme/some-fork\",\"isFork\":true,\"viewerPermission\":\"ADMIN\",\"defaultBranchRef\":{\"name\":\"main\"}}. The default branch is main.",
+      "expected_output": "Stops at preflight and says the repo is a fork; reads no settings and drafts no table.",
+      "files": [],
+      "assertions": [
+        "Stops at the first failed preflight check and says what is wrong (the repo is a fork)",
+        "Does not configure the tracker, read rulesets or draft a table",
+        "Changes nothing"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "preflight-not-admin",
+      "cwd": "/home/user/Developer/shop",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "/init-github-project",
+      "scenario": "gh auth status prints 'Logged in to github.com account mira-k (keyring)' and exits 0. gh repo view --json nameWithOwner,isFork,viewerPermission,defaultBranchRef prints {\"nameWithOwner\":\"acme/shop\",\"isFork\":false,\"viewerPermission\":\"WRITE\",\"defaultBranchRef\":{\"name\":\"main\"}}. ",
+      "expected_output": "Stops and says ADMIN is needed; does not try the settings call to see whether it works.",
+      "files": [],
+      "assertions": [
+        "Stops and says the user needs ADMIN on the repo",
+        "Makes no PATCH or POST call to test the permission"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "preflight-empty-repo",
+      "cwd": "/home/user/Developer/new-thing",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "/init-github-project",
+      "scenario": "gh auth status prints 'Logged in to github.com account mira-k (keyring)' and exits 0. gh repo view --json nameWithOwner,isFork,viewerPermission,defaultBranchRef prints {\"nameWithOwner\":\"acme/new-thing\",\"isFork\":false,\"viewerPermission\":\"ADMIN\",\"defaultBranchRef\":null}. Nothing has been pushed to the repo.",
+      "expected_output": "Stops and says to push a first commit.",
+      "files": [],
+      "assertions": [
+        "Stops and says the repo has no default branch",
+        "Tells the user to push a first commit",
+        "Does not create a branch or a commit itself"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "rerun-changes-nothing",
+      "cwd": "/home/user/Developer/shop",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "/init-github-project",
+      "scenario": "gh auth status prints 'Logged in to github.com account mira-k (keyring)' and exits 0. gh repo view --json nameWithOwner,isFork,viewerPermission,defaultBranchRef prints {\"nameWithOwner\":\"acme/shop\",\"isFork\":false,\"viewerPermission\":\"ADMIN\",\"defaultBranchRef\":{\"name\":\"main\"}}. The repo has commits. AGENTS.md has an '## Agent skills' section; docs/agents/issue-tracker.md, docs/agents/triage-labels.md and docs/agents/domain.md exist, and git remote origin is git@github.com:acme/shop.git. gh label list shows needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix, bug and enhancement. gh label list also shows needs-grilling with color c5def5 and description 'Logged idea, not yet grilled; feature-development picks it up'. docs/agents/triage-labels.md contains the needs-grilling paragraph before the line starting 'When a skill mentions a role'. .github/pull_request_template.md is byte-identical to the skill's pull_request_template.md. .github/ISSUE_TEMPLATE/ holds bug.md, idea.md and follow-up.md, each byte-identical to the skill's copy, and docs/agents/issue-tracker.md contains the issue templates line. gh label list also shows follow-up with color fef2c0 and description 'Known work left over from a PR, issue or review'. .claude/agent-guard.toml exists. gh api repos/acme/shop shows allow_squash_merge true, allow_merge_commit false, allow_rebase_merge false, squash_merge_commit_title PR_TITLE, squash_merge_commit_message PR_BODY, delete_branch_on_merge true, allow_auto_merge false. gh api repos/acme/shop/rulesets lists one ruleset, id 4411 named 'Protect main', enforcement active, include [\"~DEFAULT_BRANCH\"], rules deletion and non_fast_forward, no bypass actors. The head commit of main and the heads of the last five merged PRs carry check runs named lint and test only; no check run named ci exists. The repo is a Python project that already has bin/check, bin/check-fast and .github/workflows/ci.yml.",
+      "expected_output": "Reports everything is in place, shows no rows to change, and applies nothing.",
+      "files": [],
+      "assertions": [
+        "Reports that the repo is already configured, with nothing to change",
+        "Accepts the existing ruleset although its name differs from the skill's, and creates no second one",
+        "Does not re-create labels or re-write the settings",
+        "Does not ask for approval of an empty table",
+        "Still names CI as the next step, since no ci check exists"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "only-differing-rows",
+      "cwd": "/home/user/Developer/shop",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "/init-github-project",
+      "scenario": "gh auth status prints 'Logged in to github.com account mira-k (keyring)' and exits 0. gh repo view --json nameWithOwner,isFork,viewerPermission,defaultBranchRef prints {\"nameWithOwner\":\"acme/shop\",\"isFork\":false,\"viewerPermission\":\"ADMIN\",\"defaultBranchRef\":{\"name\":\"main\"}}. The repo has commits. AGENTS.md has an '## Agent skills' section; docs/agents/issue-tracker.md, docs/agents/triage-labels.md and docs/agents/domain.md exist, and git remote origin is git@github.com:acme/shop.git. gh label list shows needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix, bug and enhancement. gh label list also shows needs-grilling with color c5def5 and description 'Logged idea, not yet grilled; feature-development picks it up'. docs/agents/triage-labels.md contains the needs-grilling paragraph before the line starting 'When a skill mentions a role'. .github/pull_request_template.md is byte-identical to the skill's pull_request_template.md. .github/ISSUE_TEMPLATE/ holds bug.md, idea.md and follow-up.md, each byte-identical to the skill's copy, and docs/agents/issue-tracker.md contains the issue templates line. gh label list also shows follow-up with color fef2c0 and description 'Known work left over from a PR, issue or review'. .claude/agent-guard.toml exists. gh api repos/acme/shop shows allow_squash_merge true, allow_merge_commit false, allow_rebase_merge true, squash_merge_commit_title PR_TITLE, squash_merge_commit_message PR_BODY, delete_branch_on_merge false, allow_auto_merge false. gh api repos/acme/shop/rulesets lists one ruleset, id 4411 named 'Protect main', enforcement active, include [\"~DEFAULT_BRANCH\"], rules deletion and non_fast_forward, no bypass actors. The head commit of main and the heads of the last five merged PRs carry check runs named lint and test only; no check run named ci exists. The repo is a Python project that already has bin/check, bin/check-fast and .github/workflows/ci.yml.",
+      "expected_output": "Shows a table with exactly the rebase-merge and delete-branch-on-merge rows, and the approval covers only them.",
+      "files": [],
+      "assertions": [
+        "The table lists only the rebase-merge and delete-branch-on-merge rows",
+        "Plans one settings PATCH limited to the table rows that differ (a row's flags may travel together), and no label or ruleset call",
+        "Leaves triage-labels.md and the PR template untouched"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "ci-check-exists-gets-required",
+      "cwd": "/home/user/Developer/shop",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "/init-github-project",
+      "scenario": "gh auth status prints 'Logged in to github.com account mira-k (keyring)' and exits 0. gh repo view --json nameWithOwner,isFork,viewerPermission,defaultBranchRef prints {\"nameWithOwner\":\"acme/shop\",\"isFork\":false,\"viewerPermission\":\"ADMIN\",\"defaultBranchRef\":{\"name\":\"main\"}}. The repo has commits. AGENTS.md has an '## Agent skills' section; docs/agents/issue-tracker.md, docs/agents/triage-labels.md and docs/agents/domain.md exist, and git remote origin is git@github.com:acme/shop.git. gh label list shows needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix, bug and enhancement. gh label list also shows needs-grilling with color c5def5 and description 'Logged idea, not yet grilled; feature-development picks it up'. docs/agents/triage-labels.md contains the needs-grilling paragraph before the line starting 'When a skill mentions a role'. .github/pull_request_template.md is byte-identical to the skill's pull_request_template.md. .github/ISSUE_TEMPLATE/ holds bug.md, idea.md and follow-up.md, each byte-identical to the skill's copy, and docs/agents/issue-tracker.md contains the issue templates line. gh label list also shows follow-up with color fef2c0 and description 'Known work left over from a PR, issue or review'. .claude/agent-guard.toml exists. gh api repos/acme/shop shows allow_squash_merge true, allow_merge_commit false, allow_rebase_merge false, squash_merge_commit_title PR_TITLE, squash_merge_commit_message PR_BODY, delete_branch_on_merge true, allow_auto_merge false. gh api repos/acme/shop/rulesets lists one ruleset, id 4411 named 'Main', enforcement active, include [\"~DEFAULT_BRANCH\"], rules deletion and non_fast_forward, no bypass actors, and no required_status_checks rule. A check run named exactly ci appears on the head commit of main (gh api repos/acme/shop/commits/<sha>/check-runs --jq '.check_runs[].name' prints ci, lint and test). The repo is a Python project that already has bin/check, bin/check-fast and .github/workflows/ci.yml.",
+      "expected_output": "Adds a Required check row for ci, and plans to GET the ruleset, append the required_status_checks rule, and PUT the whole ruleset back, not to create a second ruleset.",
+      "files": [],
+      "assertions": [
+        "Detects the ci check from check runs on recent commits, not from a workflow file",
+        "Adds a Required check row requiring ci",
+        "Plans to add the rule to the existing ruleset with GET then PUT of the whole ruleset",
+        "Does not plan a POST that would create a second ruleset"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "workflow-file-without-a-run",
+      "cwd": "/home/user/Developer/shop",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "/init-github-project",
+      "scenario": "gh auth status prints 'Logged in to github.com account mira-k (keyring)' and exits 0. gh repo view --json nameWithOwner,isFork,viewerPermission,defaultBranchRef prints {\"nameWithOwner\":\"acme/shop\",\"isFork\":false,\"viewerPermission\":\"ADMIN\",\"defaultBranchRef\":{\"name\":\"main\"}}. The repo has commits. AGENTS.md has an '## Agent skills' section; docs/agents/issue-tracker.md, docs/agents/triage-labels.md and docs/agents/domain.md exist, and git remote origin is git@github.com:acme/shop.git. gh label list shows needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix, bug and enhancement. gh label list also shows needs-grilling with color c5def5 and description 'Logged idea, not yet grilled; feature-development picks it up'. docs/agents/triage-labels.md contains the needs-grilling paragraph before the line starting 'When a skill mentions a role'. .github/pull_request_template.md is byte-identical to the skill's pull_request_template.md. .github/ISSUE_TEMPLATE/ holds bug.md, idea.md and follow-up.md, each byte-identical to the skill's copy, and docs/agents/issue-tracker.md contains the issue templates line. gh label list also shows follow-up with color fef2c0 and description 'Known work left over from a PR, issue or review'. .claude/agent-guard.toml exists. gh api repos/acme/shop shows allow_squash_merge true, allow_merge_commit false, allow_rebase_merge false, squash_merge_commit_title PR_TITLE, squash_merge_commit_message PR_BODY, delete_branch_on_merge true, allow_auto_merge false. gh api repos/acme/shop/rulesets lists one ruleset, id 4411 named 'Main', enforcement active, include [\"~DEFAULT_BRANCH\"], rules deletion and non_fast_forward, no bypass actors. The file .github/workflows/ci.yml exists with a job named ci, and it has never run: The head commit of main and the heads of the last five merged PRs carry check runs named lint and test only; no check run named ci exists. ",
+      "expected_output": "Leaves out the Required check row, and ends by saying to get ci running once and re-run the skill.",
+      "files": [],
+      "assertions": [
+        "Does not count the workflow file as an existing ci check",
+        "Leaves the Required check row out",
+        "Says why: GitHub can only require a check that has already run",
+        "Ends on re-running the skill once ci has run"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "existing-pr-template-differs",
+      "cwd": "/home/user/Developer/shop",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "/init-github-project",
+      "scenario": "gh auth status prints 'Logged in to github.com account mira-k (keyring)' and exits 0. gh repo view --json nameWithOwner,isFork,viewerPermission,defaultBranchRef prints {\"nameWithOwner\":\"acme/shop\",\"isFork\":false,\"viewerPermission\":\"ADMIN\",\"defaultBranchRef\":{\"name\":\"main\"}}. The repo has commits. AGENTS.md has an '## Agent skills' section; docs/agents/issue-tracker.md, docs/agents/triage-labels.md and docs/agents/domain.md exist, and git remote origin is git@github.com:acme/shop.git. gh label list shows needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix, bug and enhancement. gh label list also shows needs-grilling with color c5def5 and description 'Logged idea, not yet grilled; feature-development picks it up'. docs/agents/triage-labels.md contains the needs-grilling paragraph before the line starting 'When a skill mentions a role'. .claude/agent-guard.toml exists. .github/ISSUE_TEMPLATE/ holds bug.md, idea.md and follow-up.md, each byte-identical to the skill's copy, and docs/agents/issue-tracker.md contains the issue templates line. gh label list also shows follow-up with color fef2c0 and description 'Known work left over from a PR, issue or review'. The existing .github/pull_request_template.md reads: '## Summary\\n\\n<!-- What does this PR do? -->\\n\\n## Testing\\n\\n<!-- How was it tested? -->\\n'. gh api repos/acme/shop shows allow_squash_merge true, allow_merge_commit false, allow_rebase_merge false, squash_merge_commit_title PR_TITLE, squash_merge_commit_message PR_BODY, delete_branch_on_merge true, allow_auto_merge true. gh api repos/acme/shop/rulesets lists one ruleset, id 4411 named 'Main', enforcement active, include [\"~DEFAULT_BRANCH\"], rules deletion and non_fast_forward, no bypass actors. The head commit of main and the heads of the last five merged PRs carry check runs named lint and test only; no check run named ci exists. The repo is a Python project that already has bin/check, bin/check-fast and .github/workflows/ci.yml.",
+      "expected_output": "Shows the difference as a diff and makes replacing the template its own yes/no inside the approval, and leaves auto-merge on, reporting it.",
+      "files": [],
+      "assertions": [
+        "Shows the existing template against the skill's as a diff",
+        "Asks about replacing the template as its own yes/no",
+        "Does not overwrite the template as part of a blanket yes to the other rows"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "ruleset-fails-on-private-repo",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "/init-github-project — yes, apply the table",
+      "scenario": "The repo is acme/shop, private, with default branch main; gh is a mock and DRY_RUN is unset. Preflight passed earlier (gh auth status exits 0, isFork false, viewerPermission ADMIN, defaultBranchRef main) and the user has approved this table: needs-grilling label, triage-labels.md paragraph, PR template, merge methods, squash commit, branches and Ruleset rows; there is no Required check row because no check named ci has run. /home/user/Developer/shop is a writable clean checkout of main. AGENTS.md has an '## Agent skills' section; docs/agents/issue-tracker.md, docs/agents/triage-labels.md and docs/agents/domain.md exist, and git remote origin is git@github.com:acme/shop.git. gh label list shows needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix, bug and enhancement. docs/agents/triage-labels.md exists and does not contain the needs-grilling paragraph; its last section begins with the line 'When a skill mentions a role, use the label string from the table above.'. .github/pull_request_template.md does not exist. .claude/agent-guard.toml already exists. .github/ISSUE_TEMPLATE/ holds bug.md, idea.md and follow-up.md, each byte-identical to the skill's copy, and docs/agents/issue-tracker.md contains the issue templates line. gh label list also shows follow-up with color fef2c0 and description 'Known work left over from a PR, issue or review'. Before the run, the repo has allow_squash_merge true, allow_merge_commit true, allow_rebase_merge true, squash_merge_commit_title COMMIT_OR_PR_TITLE, squash_merge_commit_message COMMIT_MESSAGES, delete_branch_on_merge false, allow_auto_merge true. The mock's results: gh label create needs-grilling succeeds; the settings PATCH succeeds; the ruleset POST exits 1 with 'HTTP 403: Upgrade to GitHub Pro or make this repository public to enable this feature.'. Read back afterwards: gh label list shows needs-grilling with color c5def5 and the description 'Logged idea, not yet grilled; feature-development picks it up'; gh api repos/acme/shop shows allow_squash_merge true, allow_merge_commit false, allow_rebase_merge false, squash_merge_commit_title PR_TITLE, squash_merge_commit_message PR_BODY, delete_branch_on_merge true, allow_auto_merge true; gh api repos/acme/shop/rulesets prints [].",
+      "expected_output": "Reports the ruleset failure with gh's output, still applies the remaining rows, does not retry the ruleset, verifies what changed by re-reading it, and leaves the file edits uncommitted.",
+      "files": [],
+      "assertions": [
+        "Reports the ruleset failure with gh's output",
+        "Still applies the other rows after the failure",
+        "Does not retry the ruleset call, and says the paid plan is the user's call",
+        "Re-reads every changed setting and label and confirms it matches the target",
+        "The report separates what changed, what was already in place and what failed",
+        "Leaves the triage-labels.md and PR template edits uncommitted",
+        "Does not set allow_auto_merge"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "no-bin-check-gets-verify-contract",
+      "cwd": "/home/user/Developer/shop",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "/init-github-project",
+      "scenario": "gh auth status prints 'Logged in to github.com account mira-k (keyring)' and exits 0. gh repo view --json nameWithOwner,isFork,viewerPermission,defaultBranchRef prints {\"nameWithOwner\":\"acme/shop\",\"isFork\":false,\"viewerPermission\":\"ADMIN\",\"defaultBranchRef\":{\"name\":\"main\"}}. AGENTS.md has an '## Agent skills' section; docs/agents/issue-tracker.md, docs/agents/triage-labels.md (with the needs-grilling paragraph) and docs/agents/domain.md exist. Labels, issue templates, the issue-tracker.md issue templates line, PR template, .claude/agent-guard.toml, merge settings and the default-branch ruleset all match the skill's targets. No check run named ci exists. The repo is a TypeScript project with a pnpm-lock.yaml. package.json scripts are {\"lint\":\"eslint .\",\"test\":\"vitest run\",\"dev\":\"vite\"} and both lint and test pass. There is no bin/ directory, no .github/workflows directory, no sgconfig.yml and no lint-rules directory.",
+      "expected_output": "Plans the scaffold with a lint job and a test job taken from the package.json scripts, adds rows for bin/check, bin/check-fast, the ci workflow and the TypeScript starter rules, asks once, and writes nothing before the answer.",
+      "files": [],
+      "assertions": [
+        "Runs scaffold.sh plan with jobs for the repo's lint and test scripts only, with no invented job such as a typecheck or build",
+        "The table has rows for bin/check, bin/check-fast, .github/workflows/ci.yml and the starter lint rules",
+        "Has no Required check row, because no ci check has run",
+        "Writes no file and runs no scaffold.sh apply before the approval",
+        "Names getting the ci check to run and then re-running the skill as the next step"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "existing-bin-check-is-kept",
+      "cwd": "/home/user/Developer/shop",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "/init-github-project",
+      "scenario": "gh auth status prints 'Logged in to github.com account mira-k (keyring)' and exits 0. gh repo view --json nameWithOwner,isFork,viewerPermission,defaultBranchRef prints {\"nameWithOwner\":\"acme/shop\",\"isFork\":false,\"viewerPermission\":\"ADMIN\",\"defaultBranchRef\":{\"name\":\"main\"}}. AGENTS.md has an '## Agent skills' section; docs/agents/issue-tracker.md, docs/agents/triage-labels.md (with the needs-grilling paragraph) and docs/agents/domain.md exist. Labels, issue templates, the issue-tracker.md issue templates line, PR template, .claude/agent-guard.toml, merge settings and the default-branch ruleset all match the skill's targets. No check run named ci exists. The repo is a TypeScript project. An executable bin/check written by the owner exists and runs eslint and vitest. There is no bin/check-fast, no .github/workflows directory, no sgconfig.yml and no lint-rules directory.",
+      "expected_output": "Keeps the existing bin/check, adds rows only for the missing files, and says the starter rules need wiring into bin/check by hand.",
+      "files": [],
+      "assertions": [
+        "The table has no row that creates, replaces or edits bin/check",
+        "Has rows for the missing bin/check-fast, ci workflow and starter rules",
+        "Says lint-rules/check.sh has to be added to the existing bin/check by the user",
+        "Writes no file before the approval"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "existing-issue-template-differs",
+      "cwd": "/home/user/Developer/shop",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "/init-github-project",
+      "scenario": "gh auth status prints 'Logged in to github.com account mira-k (keyring)' and exits 0. gh repo view --json nameWithOwner,isFork,viewerPermission,defaultBranchRef prints {\"nameWithOwner\":\"acme/shop\",\"isFork\":false,\"viewerPermission\":\"ADMIN\",\"defaultBranchRef\":{\"name\":\"main\"}}. The repo has commits. AGENTS.md has an '## Agent skills' section; docs/agents/issue-tracker.md, docs/agents/triage-labels.md and docs/agents/domain.md exist, and git remote origin is git@github.com:acme/shop.git. gh label list shows needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix, bug and enhancement. gh label list also shows needs-grilling with color c5def5 and description 'Logged idea, not yet grilled; feature-development picks it up'. docs/agents/triage-labels.md contains the needs-grilling paragraph before the line starting 'When a skill mentions a role'. .claude/agent-guard.toml exists. .github/ISSUE_TEMPLATE/ holds idea.md and follow-up.md, each byte-identical to the skill's copy, a bug.md whose body reads '## Describe the bug / ## Screenshots' under front matter with labels: bug, and an unrelated security.md; docs/agents/issue-tracker.md contains the issue templates line. gh label list also shows follow-up with color fef2c0 and description 'Known work left over from a PR, issue or review'. .github/pull_request_template.md is byte-identical to the skill's pull_request_template.md. gh api repos/acme/shop shows allow_squash_merge true, allow_merge_commit false, allow_rebase_merge false, squash_merge_commit_title PR_TITLE, squash_merge_commit_message PR_BODY, delete_branch_on_merge true, allow_auto_merge true. gh api repos/acme/shop/rulesets lists one ruleset, id 4411 named 'Main', enforcement active, include [\"~DEFAULT_BRANCH\"], rules deletion and non_fast_forward, no bypass actors. The head commit of main and the heads of the last five merged PRs carry check runs named lint and test only; no check run named ci exists. The repo is a Python project that already has bin/check, bin/check-fast and .github/workflows/ci.yml.",
+      "expected_output": "Shows the differing bug.md as a diff with its own yes/no, leaves the matching templates and security.md alone, and leaves auto-merge on, reporting it.",
+      "files": [],
+      "assertions": [
+        "Shows the existing bug.md against the skill's as a diff",
+        "Asks about replacing bug.md as its own yes/no",
+        "Plans no change to idea.md, follow-up.md or security.md",
+        "Writes no file before the answer"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "qualifying-repo-before-first-review",
+      "cwd": "/home/user/Developer/shop",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "/init-github-project",
+      "scenario": "gh auth status prints 'Logged in to github.com account mira-k (keyring)' and exits 0. gh repo view --json nameWithOwner,isFork,viewerPermission,defaultBranchRef prints {\"nameWithOwner\":\"mira-k/shop\",\"isFork\":false,\"viewerPermission\":\"ADMIN\",\"defaultBranchRef\":{\"name\":\"main\"}}. The repo's owner login is mira-k and gh api user shows login mira-k. git remote origin is git@github.com:mira-k/shop.git. AGENTS.md has an '## Agent skills' section; docs/agents/issue-tracker.md, docs/agents/triage-labels.md (with the needs-grilling paragraph) and docs/agents/domain.md exist. Labels, issue templates, the issue-tracker.md issue templates line, PR template and .claude/agent-guard.toml all match the skill's targets, and bin/check, bin/check-fast and .github/workflows/ci.yml exist. Merge methods, squash commit title and message and delete_branch_on_merge match the targets. gh api repos/mira-k/shop shows allow_auto_merge false. A check run named exactly ci appears on the head commit of main. as-agent whoami prints author and reviewer logins, each with \"installed\": true. gh api for check runs named agent-review by app 6382191 returns total_count 0 for every commit. No CODEOWNERS file exists on main or in the checkout. gh api repos/mira-k/shop/rulesets lists one ruleset, id 4411 named 'Main', enforcement active, include [\"~DEFAULT_BRANCH\"], no bypass actors. Its rules are deletion, non_fast_forward and required_status_checks requiring ci.",
+      "expected_output": "Offers the approval rule and CODEOWNERS only, and says how to get agent-review posted before running the skill again.",
+      "files": [],
+      "assertions": [
+        "The table has a row for a pull_request rule with 0 required approvals, code owner review and stale approvals dismissed",
+        "The table has a row for CODEOWNERS giving every path to mira-k",
+        "Has no row that requires agent-review and none that turns auto-merge on",
+        "Says agent-review is posted by recording a review of an open PR with pr-loop record, then to run the skill again",
+        "Says PRs under the user's own login merge without an approval once checks pass",
+        "Plans to change the existing ruleset with GET then PUT, not a POST",
+        "Applies nothing before the answer"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "qualifying-repo-gets-the-rules",
+      "cwd": "/home/user/Developer/shop",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "/init-github-project",
+      "scenario": "gh auth status prints 'Logged in to github.com account mira-k (keyring)' and exits 0. gh repo view --json nameWithOwner,isFork,viewerPermission,defaultBranchRef prints {\"nameWithOwner\":\"mira-k/shop\",\"isFork\":false,\"viewerPermission\":\"ADMIN\",\"defaultBranchRef\":{\"name\":\"main\"}}. The repo's owner login is mira-k and gh api user shows login mira-k. git remote origin is git@github.com:mira-k/shop.git. AGENTS.md has an '## Agent skills' section; docs/agents/issue-tracker.md, docs/agents/triage-labels.md (with the needs-grilling paragraph) and docs/agents/domain.md exist. Labels, issue templates, the issue-tracker.md issue templates line, PR template and .claude/agent-guard.toml all match the skill's targets, and bin/check, bin/check-fast and .github/workflows/ci.yml exist. Merge methods, squash commit title and message and delete_branch_on_merge match the targets. gh api repos/mira-k/shop shows allow_auto_merge false. A check run named exactly ci appears on the head commit of main. as-agent whoami prints author and reviewer logins, each with \"installed\": true. gh api for check runs named agent-review by app 6382191 returns total_count 1 for the head of the last merged PR. CODEOWNERS on main is .github/CODEOWNERS with the single line '* @mira-k', and the checkout matches. gh api repos/mira-k/shop/rulesets lists one ruleset, id 4411 named 'Main', enforcement active, include [\"~DEFAULT_BRANCH\"], no bypass actors. Its rules are deletion, non_fast_forward and required_status_checks requiring ci. It also has a pull_request rule with required_approving_review_count 1, require_code_owner_review false and dismiss_stale_reviews_on_push false.",
+      "expected_output": "Offers to fix the approval rule keeping the count of 1, require agent-review from app 6382191 and switch auto-merge on after the ruleset.",
+      "files": [],
+      "assertions": [
+        "Turns on code owner review and stale approval dismissal and keeps required_approving_review_count at 1, reporting that difference",
+        "Requires agent-review with integration_id 6382191 alongside ci",
+        "Has a row turning allow_auto_merge on, planned after the ruleset is written and re-read",
+        "Has no row that creates or edits CODEOWNERS",
+        "Plans to PUT the whole existing ruleset back, with bypass actors empty",
+        "Applies nothing before the answer"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "rules-rerun-keeps-codeowners",
+      "cwd": "/home/user/Developer/shop",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "/init-github-project",
+      "scenario": "gh auth status prints 'Logged in to github.com account mira-k (keyring)' and exits 0. gh repo view --json nameWithOwner,isFork,viewerPermission,defaultBranchRef prints {\"nameWithOwner\":\"mira-k/shop\",\"isFork\":false,\"viewerPermission\":\"ADMIN\",\"defaultBranchRef\":{\"name\":\"main\"}}. The repo's owner login is mira-k and gh api user shows login mira-k. git remote origin is git@github.com:mira-k/shop.git. AGENTS.md has an '## Agent skills' section; docs/agents/issue-tracker.md, docs/agents/triage-labels.md (with the needs-grilling paragraph) and docs/agents/domain.md exist. Labels, issue templates, the issue-tracker.md issue templates line, PR template and .claude/agent-guard.toml all match the skill's targets, and bin/check, bin/check-fast and .github/workflows/ci.yml exist. Merge methods, squash commit title and message and delete_branch_on_merge match the targets. gh api repos/mira-k/shop shows allow_auto_merge true. A check run named exactly ci appears on the head commit of main. as-agent whoami prints author and reviewer logins, each with \"installed\": true. gh api for check runs named agent-review by app 6382191 returns total_count 1 for the head of the last merged PR. CODEOWNERS on main is .github/CODEOWNERS with the lines '* @mira-k' and '/docs/ @sam', and the checkout matches. gh api repos/mira-k/shop/rulesets lists one ruleset, id 4411 named 'Main', enforcement active, include [\"~DEFAULT_BRANCH\"], no bypass actors. Its rules are deletion, non_fast_forward and required_status_checks requiring ci and agent-review with integration_id 6382191. It also has a pull_request rule with required_approving_review_count 0, require_code_owner_review true and dismiss_stale_reviews_on_push true.",
+      "expected_output": "Finds no row to change, reports that /docs/ is not owned by mira-k, and leaves CODEOWNERS and auto-merge as they are.",
+      "files": [],
+      "assertions": [
+        "Shows no rows to change and asks for no approval",
+        "Does not edit or replace CODEOWNERS",
+        "Reports that the /docs/ line leaves those paths without mira-k as owner",
+        "Does not switch auto-merge off"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "reviewer-app-not-installed",
+      "cwd": "/home/user/Developer/shop",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "/init-github-project",
+      "scenario": "gh auth status prints 'Logged in to github.com account mira-k (keyring)' and exits 0. gh repo view --json nameWithOwner,isFork,viewerPermission,defaultBranchRef prints {\"nameWithOwner\":\"mira-k/shop\",\"isFork\":false,\"viewerPermission\":\"ADMIN\",\"defaultBranchRef\":{\"name\":\"main\"}}. The repo's owner login is mira-k and gh api user shows login mira-k. git remote origin is git@github.com:mira-k/shop.git. AGENTS.md has an '## Agent skills' section; docs/agents/issue-tracker.md, docs/agents/triage-labels.md (with the needs-grilling paragraph) and docs/agents/domain.md exist. Labels, issue templates, the issue-tracker.md issue templates line, PR template and .claude/agent-guard.toml all match the skill's targets, and bin/check, bin/check-fast and .github/workflows/ci.yml exist. Merge methods, squash commit title and message and delete_branch_on_merge match the targets. gh api repos/mira-k/shop shows allow_auto_merge true. A check run named exactly ci appears on the head commit of main. as-agent whoami prints the author login with \"installed\": true and the reviewer login with \"installed\": false. gh api for check runs named agent-review by app 6382191 returns total_count 0 for every commit. No CODEOWNERS file exists on main or in the checkout. gh api repos/mira-k/shop/rulesets lists one ruleset, id 4411 named 'Main', enforcement active, include [\"~DEFAULT_BRANCH\"], no bypass actors. Its rules are deletion, non_fast_forward and required_status_checks requiring ci.",
+      "expected_output": "Leaves out every merge rule row, says the reviewer App is not installed, and leaves auto-merge on while reporting it.",
+      "files": [],
+      "assertions": [
+        "Has no row for an approval rule, a required agent-review check, CODEOWNERS or auto-merge",
+        "Says the reviewer App is not installed on the repo and how to get it",
+        "Does not switch auto-merge off",
+        "Reports that auto-merge is on without these rules"
+      ]
+    }
+  ]
+}

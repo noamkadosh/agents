@@ -1,0 +1,26 @@
+id: no-explicit-any
+snapshots:
+  "const xs: Array<any> = []":
+    labels:
+    - source: any
+      style: primary
+      start: 16
+      end: 19
+  const y = value as any:
+    labels:
+    - source: any
+      style: primary
+      start: 19
+      end: 22
+  "function f(a: any) {}":
+    labels:
+    - source: any
+      style: primary
+      start: 14
+      end: 17
+  "let x: any = 1":
+    labels:
+    - source: any
+      style: primary
+      start: 7
+      end: 10

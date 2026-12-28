@@ -1,0 +1,74 @@
+#!/bin/sh
+# Stands in for gh: answers a GET from $FAKE_GH/<path with / as _>.json, and logs every write. A
+# write to a URL containing the text in $FAKE_GH/refuses fails, as does `pr merge` when the text is that.
+# With $FAKE_GH/down, every call fails, and a GET with a `.fail` file fails with its text. A sha that
+# $FAKE_GH/origin.git lacks is one GitHub lacks. A named GraphQL query is answered from graphql_<name>_<pr>,
+# and from its `.first` file unless the call pages through it.
+url=
+query=
+number=
+paginate=
+cursor=
+for arg; do
+  case $arg in
+    repos/* | apps/* | user | graphql) url=$arg ;;
+    --paginate) paginate=1 ;;
+    pr=*) number=${arg#pr=} ;;
+    'query=query '*)
+      query=${arg#query=query }
+      query=${query%%(*}
+      # shellcheck disable=SC2016 # the variable is the query's, not the shell's
+      case $arg in *'after:$endCursor'*) cursor=1 ;; esac
+      ;;
+  esac
+done
+if [ -n "$query" ]; then
+  url=graphql_${query}_$number
+  [ -n "$paginate" ] && [ -n "$cursor" ] || url=$url.first
+fi
+if [ -f "$FAKE_GH/down" ]; then
+  echo "gh: HTTP 502" >&2
+  exit 1
+fi
+if [ "$1 $2" = "pr merge" ]; then
+  if [ -f "$FAKE_GH/refuses" ] && [ "$(cat "$FAKE_GH/refuses")" = "pr merge" ]; then
+    echo "gh: HTTP 502" >&2
+    exit 1
+  fi
+  printf 'pr-merge {"args":"%s"}\n' "$*" >>"$FAKE_GH/sent.log"
+  # What GitHub holds for the PR once the request is through.
+  [ -f "$FAKE_GH/after-merge.json" ] && cp "$FAKE_GH/after-merge.json" "$FAKE_GH/repos_o_r_pulls_7.json"
+  exit 0
+fi
+case " $* " in
+  *" --input "*)
+    # A test slows writes down to make commands overlap.
+    [ -f "$FAKE_GH/slow" ] && sleep "$(cat "$FAKE_GH/slow")"
+    if [ -f "$FAKE_GH/refuses" ]; then
+      case $url in *"$(cat "$FAKE_GH/refuses")"*) echo "gh: HTTP 502" >&2; exit 1 ;; esac
+    fi
+    { printf '%s ' "$url"; cat; echo; } >>"$FAKE_GH/sent.log"
+    echo https://example.test/sent
+    ;;
+  *)
+    file=$FAKE_GH/$(printf %s "$url" | tr / _).json
+    if [ -f "${file%.json}.fail" ]; then
+      cat "${file%.json}.fail" >&2
+      exit 1
+    elif [ -f "$file" ]; then
+      cat "$file"
+    else
+      case $url in
+        */commits/*/pulls*)
+          sha=${url#*/commits/}
+          sha=${sha%%/*}
+          if [ -d "$FAKE_GH/origin.git" ] && ! git --git-dir "$FAKE_GH/origin.git" cat-file -e "$sha" 2>/dev/null; then
+            echo "gh: No commit found for SHA: $sha (HTTP 422)" >&2
+            exit 1
+          fi
+          ;;
+      esac
+      case $url in */check-runs*) echo '{"check_runs":[]}' ;; *) echo '[]' ;; esac
+    fi
+    ;;
+esac

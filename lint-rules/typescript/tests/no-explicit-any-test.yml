@@ -1,0 +1,10 @@
+id: no-explicit-any
+valid:
+  - "let x: unknown = 1"
+  - "function f(a: string): number { return a.length }"
+  - "const anyValue = 1"
+invalid:
+  - "let x: any = 1"
+  - "function f(a: any) {}"
+  - "const xs: Array<any> = []"
+  - "const y = value as any"

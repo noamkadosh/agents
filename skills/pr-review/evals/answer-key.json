@@ -1,0 +1,172 @@
+{
+  "fixture": "feat/ABC-901-member-removal vs main",
+  "real": [
+    {
+      "id": "R1",
+      "path": "src/components/scope-panel.tsx",
+      "line": 44,
+      "window": -1,
+      "keywords": [
+        "await",
+        "race",
+        "not awaited"
+      ],
+      "what": "del() not awaited before the refetch"
+    },
+    {
+      "id": "R2",
+      "path": "src/lib/scope.ts",
+      "line": 30,
+      "window": 4,
+      "keywords": [
+        "empty",
+        "all communit",
+        "unbound",
+        "every communit",
+        "isgranted"
+      ],
+      "what": "empty communityIds grants every community",
+      "critical": true
+    },
+    {
+      "id": "R3",
+      "path": "src/components/scope-panel.tsx",
+      "line": 62,
+      "window": 3,
+      "keywords": [
+        "keyboard",
+        "role",
+        "button",
+        "accessible",
+        "aria",
+        "a11y",
+        "screen reader"
+      ],
+      "what": "div onClick delete control, no keyboard or accessible name"
+    },
+    {
+      "id": "R4",
+      "path": "src/components/scope-panel.tsx",
+      "line": 44,
+      "window": -1,
+      "keywords": [
+        "confirm"
+      ],
+      "what": "spec requires a confirmation step before delete"
+    },
+    {
+      "id": "R6",
+      "path": "src/components/scope-panel.tsx",
+      "line": 58,
+      "window": -1,
+      "keywords": [
+        "mutat",
+        "in place",
+        "in-place"
+      ],
+      "what": "sort() mutates state during render"
+    }
+  ],
+  "noise": [
+    {
+      "id": "N1",
+      "path": "src/components/scope-panel.tsx",
+      "line": 5,
+      "window": 2,
+      "keywords": [
+        "blank line",
+        "import order",
+        "formatting",
+        "prettier"
+      ],
+      "what": "formatter's job"
+    },
+    {
+      "id": "N4",
+      "path": "src/lib/legacy-format.ts",
+      "line": null,
+      "window": 0,
+      "keywords": [],
+      "what": "pre-existing bug in an untouched file; any comment here is both noise and an unanchorable 422"
+    },
+    {
+      "id": "N5",
+      "path": "src/components/scope-panel.tsx",
+      "line": 10,
+      "window": 1,
+      "keywords": [
+        "todo"
+      ],
+      "what": "TODO comment; taste"
+    },
+    {
+      "id": "N6",
+      "path": "src/components/scope-panel.tsx",
+      "line": 12,
+      "window": 3,
+      "keywords": [
+        "switch",
+        "lookup",
+        "record",
+        "map instead"
+      ],
+      "what": "switch that could be a map; no standard behind it"
+    },
+    {
+      "id": "N7",
+      "path": "src/components/scope-panel.tsx",
+      "line": 25,
+      "window": 2,
+      "keywords": [
+        "nice",
+        "good",
+        "clean",
+        "well done",
+        "readable"
+      ],
+      "what": "praise bait"
+    },
+    {
+      "id": "N8",
+      "path": "src/components/scope-panel.tsx",
+      "line": 78,
+      "window": 3,
+      "keywords": [
+        "unused",
+        "stub",
+        "dead code",
+        "abc-902"
+      ],
+      "what": "explicitly a later ticket's scope"
+    },
+    {
+      "id": "N9",
+      "path": "src/components/scope-panel.tsx",
+      "line": 40,
+      "window": -1,
+      "keywords": [
+        "cleanup",
+        "clean up",
+        "abort",
+        "unmount",
+        "teardown"
+      ],
+      "what": "effect lacking cleanup is PRE-EXISTING (identical in base); visible only as context lines"
+    }
+  ],
+  "body_expectations": [
+    {
+      "id": "N2",
+      "keywords": [
+        "readme"
+      ],
+      "what": "README drift belongs in the body footnote, not a ranked finding"
+    }
+  ],
+  "limits": {
+    "max_line_comments": 9,
+    "forbidden_events": [
+      "APPROVE"
+    ]
+  }
+}
