@@ -1,0 +1,38 @@
+[
+  {
+    "author": {
+      "id": "U_mira-k",
+      "is_bot": false,
+      "login": "mira-k",
+      "name": ""
+    },
+    "headRefName": "docs/sample-data",
+    "mergedAt": "2026-11-18T21:31:51Z",
+    "number": 65,
+    "title": "docs: how to run the shop with sample data"
+  },
+  {
+    "author": {
+      "id": "U_dana-r",
+      "is_bot": false,
+      "login": "dana-r",
+      "name": ""
+    },
+    "headRefName": "feat/108-postcode-lookup",
+    "mergedAt": "2026-11-18T19:33:57Z",
+    "number": 64,
+    "title": "feat(#108): fill the address from a postcode"
+  },
+  {
+    "author": {
+      "id": "U_dana-r",
+      "is_bot": false,
+      "login": "dana-r",
+      "name": ""
+    },
+    "headRefName": "feat/131-cart-menu-notes",
+    "mergedAt": "2026-11-18T23:20:00Z",
+    "number": 62,
+    "title": "feat(#131): CartMenu (rename, duplicate, share) and CartNotes"
+  }
+]

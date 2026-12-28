@@ -1,0 +1,23 @@
+[package]
+name = "agent-log"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+jiff = { version = "=1.1.1", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo", "tzdb-bundle-always"] }
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = { version = "=1.0.145", features = ["preserve_order", "raw_value"] }
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+undocumented_unsafe_blocks = "deny"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+too_many_lines = "deny"
+struct_excessive_bools = "deny"
+fn_params_excessive_bools = "deny"

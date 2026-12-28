@@ -1,0 +1,200 @@
+id: pin-exactly
+snapshots:
+  "{\"dependencies\": {\"a\": \"1.2\"}}":
+    labels:
+    - source: "\"a\": \"1.2\""
+      style: primary
+      start: 18
+      end: 28
+    - source: "\"dependencies\""
+      style: secondary
+      start: 1
+      end: 15
+    - source: "\"dependencies\": {\"a\": \"1.2\"}"
+      style: secondary
+      start: 1
+      end: 29
+    - source: "{\"a\": \"1.2\"}"
+      style: secondary
+      start: 17
+      end: 29
+    - source: "\"1.2\""
+      style: secondary
+      start: 23
+      end: 28
+  "{\"dependencies\": {\"a\": \"1.x\"}}":
+    labels:
+    - source: "\"a\": \"1.x\""
+      style: primary
+      start: 18
+      end: 28
+    - source: "\"dependencies\""
+      style: secondary
+      start: 1
+      end: 15
+    - source: "\"dependencies\": {\"a\": \"1.x\"}"
+      style: secondary
+      start: 1
+      end: 29
+    - source: "{\"a\": \"1.x\"}"
+      style: secondary
+      start: 17
+      end: 29
+    - source: "\"1.x\""
+      style: secondary
+      start: 23
+      end: 28
+  "{\"dependencies\": {\"a\": \"^1.2.3\"}}":
+    labels:
+    - source: "\"a\": \"^1.2.3\""
+      style: primary
+      start: 18
+      end: 31
+    - source: "\"dependencies\""
+      style: secondary
+      start: 1
+      end: 15
+    - source: "\"dependencies\": {\"a\": \"^1.2.3\"}"
+      style: secondary
+      start: 1
+      end: 32
+    - source: "{\"a\": \"^1.2.3\"}"
+      style: secondary
+      start: 17
+      end: 32
+    - source: "\"^1.2.3\""
+      style: secondary
+      start: 23
+      end: 31
+  "{\"dependencies\": {\"a\": \"latest\"}}":
+    labels:
+    - source: "\"a\": \"latest\""
+      style: primary
+      start: 18
+      end: 31
+    - source: "\"dependencies\""
+      style: secondary
+      start: 1
+      end: 15
+    - source: "\"dependencies\": {\"a\": \"latest\"}"
+      style: secondary
+      start: 1
+      end: 32
+    - source: "{\"a\": \"latest\"}"
+      style: secondary
+      start: 17
+      end: 32
+    - source: "\"latest\""
+      style: secondary
+      start: 23
+      end: 31
+  "{\"dependencies\": {\"b\": \"npm:b@^1.0.0\"}}":
+    labels:
+    - source: "\"b\": \"npm:b@^1.0.0\""
+      style: primary
+      start: 18
+      end: 37
+    - source: "\"dependencies\""
+      style: secondary
+      start: 1
+      end: 15
+    - source: "\"dependencies\": {\"b\": \"npm:b@^1.0.0\"}"
+      style: secondary
+      start: 1
+      end: 38
+    - source: "{\"b\": \"npm:b@^1.0.0\"}"
+      style: secondary
+      start: 17
+      end: 38
+    - source: "\"npm:b@^1.0.0\""
+      style: secondary
+      start: 23
+      end: 37
+  "{\"dependencies\": {\"b\": \"npm:b@latest\"}}":
+    labels:
+    - source: "\"b\": \"npm:b@latest\""
+      style: primary
+      start: 18
+      end: 37
+    - source: "\"dependencies\""
+      style: secondary
+      start: 1
+      end: 15
+    - source: "\"dependencies\": {\"b\": \"npm:b@latest\"}"
+      style: secondary
+      start: 1
+      end: 38
+    - source: "{\"b\": \"npm:b@latest\"}"
+      style: secondary
+      start: 17
+      end: 38
+    - source: "\"npm:b@latest\""
+      style: secondary
+      start: 23
+      end: 37
+  "{\"devDependencies\": {\"a\": \"~1.2.3\"}}":
+    labels:
+    - source: "\"a\": \"~1.2.3\""
+      style: primary
+      start: 21
+      end: 34
+    - source: "\"devDependencies\""
+      style: secondary
+      start: 1
+      end: 18
+    - source: "\"devDependencies\": {\"a\": \"~1.2.3\"}"
+      style: secondary
+      start: 1
+      end: 35
+    - source: "{\"a\": \"~1.2.3\"}"
+      style: secondary
+      start: 20
+      end: 35
+    - source: "\"~1.2.3\""
+      style: secondary
+      start: 26
+      end: 34
+  "{\"optionalDependencies\": {\"a\": \"*\"}}":
+    labels:
+    - source: "\"a\": \"*\""
+      style: primary
+      start: 26
+      end: 34
+    - source: "\"optionalDependencies\""
+      style: secondary
+      start: 1
+      end: 23
+    - source: "\"optionalDependencies\": {\"a\": \"*\"}"
+      style: secondary
+      start: 1
+      end: 35
+    - source: "{\"a\": \"*\"}"
+      style: secondary
+      start: 25
+      end: 35
+    - source: "\"*\""
+      style: secondary
+      start: 31
+      end: 34
+  "{\"peerDependencies\": {\"a\": \">=1 <2\"}}":
+    labels:
+    - source: "\"a\": \">=1 <2\""
+      style: primary
+      start: 22
+      end: 35
+    - source: "\"peerDependencies\""
+      style: secondary
+      start: 1
+      end: 19
+    - source: "\"peerDependencies\": {\"a\": \">=1 <2\"}"
+      style: secondary
+      start: 1
+      end: 36
+    - source: "{\"a\": \">=1 <2\"}"
+      style: secondary
+      start: 21
+      end: 36
+    - source: "\">=1 <2\""
+      style: secondary
+      start: 27
+      end: 35

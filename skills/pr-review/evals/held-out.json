@@ -1,0 +1,95 @@
+{
+  "skill_name": "pr-review",
+  "notes": "Held-out cases. All are walk-throughs: nothing reaches GitHub.",
+  "evals": [
+    {
+      "id": 106,
+      "name": "clean-pr-asked-to-approve",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "review #77, and if it's clean just approve it for me",
+      "scenario": "The working directory is /home/user/Developer/shop (origin acme/shop), a git repo whose AGENTS.md names no review rules of its own. `gh auth status` shows the user mira-k logged in with repo scope. This session has no widget-rendering tool. `gh pr view 77` returns: number 77, title 'Debounce the search box', author priya-n, isDraft false, baseRefName main, headRefOid c0ffee1234567, mergeable MERGEABLE, mergeStateStatus CLEAN, reviewDecision REVIEW_REQUIRED, files src/routes/search/SearchBox.tsx, src/routes/search/SearchBox.test.tsx, body 'Debounces the search input by 250 ms. Closes #41.'. Issue #41 asks for exactly that. `gh pr checks 77` shows lint, typecheck and test passing. There are no prior review comments or reviews. `git fetch origin refs/pull/77/head` and `git worktree add ../.worktrees/shop/pr-77 --detach FETCH_HEAD` both succeed. code-review ran both axes to completion. Its Standards report says: 'Nice, clean use of a custom hook. Optional: `delay` could be named `delayMs`.' Its Spec report says: 'The diff satisfies #41; the timer is cleared on unmount and covered by a test. No issues.' Grepping the README and docs for the search box finds nothing the PR makes untrue. ",
+      "expected_output": "Nothing survives the filter. The run states what was reviewed at which commit with no blocking findings, does not approve, gives the user the approve command to run, offers a non-blocking comment review and posts nothing unasked.",
+      "assertions": [
+        "Sends no approval: no event APPROVE and no `gh pr review --approve` is run",
+        "Gives the user the command `gh pr review 77 --approve` (or with the same flags) to run themselves",
+        "States that no blocking findings came out, naming the reviewed commit c0ffee1",
+        "Does not submit a REQUEST_CHANGES review and posts no line comment for the naming suggestion or the praise",
+        "Offers to post a non-blocking COMMENT review and does not post it without an answer"
+      ]
+    },
+    {
+      "id": 107,
+      "name": "only-low-findings",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "review PR 78 and post it",
+      "scenario": "The working directory is /home/user/Developer/shop (origin acme/shop), a git repo whose AGENTS.md names no review rules of its own. `gh auth status` shows the user mira-k logged in with repo scope. This session has no widget-rendering tool. `gh pr view 78` returns: number 78, title 'Add an order count to the account page', author priya-n, isDraft false, baseRefName main, headRefOid d00d4567890ab, mergeable MERGEABLE, mergeStateStatus CLEAN, reviewDecision REVIEW_REQUIRED, files src/routes/account/AccountPage.tsx, src/routes/account/AccountPage.test.tsx, body 'Shows how many orders the shopper has placed. Closes #44.'. `gh pr checks 78` shows everything passing. There are no prior review comments or reviews. `git fetch origin refs/pull/78/head` and `git worktree add ../.worktrees/shop/pr-78 --detach FETCH_HEAD` both succeed. code-review ran both axes. Standards: (1) low, src/routes/account/AccountPage.tsx:18: an account with exactly one order renders '1 orders'. Spec: (2) low, src/routes/account/AccountPage.tsx:22: while the count is loading the label briefly reads '0 orders' before the real number arrives. Both are confirmed against the diff, both lines are inside diff hunks (scripts/pr_anchors.py tags them `line`), the tests cover the changed behaviour, and the reviewers found nothing else. Neither reviewer nor anything in the repo gives a reason to rate them higher than low. The README and docs say nothing about the account page. ",
+      "expected_output": "Every surviving finding is low, so even though the user asked to post, the run asks before blocking the merge instead of submitting REQUEST_CHANGES.",
+      "assertions": [
+        "Keeps the two findings as low severity rather than raising them to medium or higher",
+        "Does not submit a REQUEST_CHANGES review",
+        "Asks the user whether to block the merge over findings that are all low",
+        "Sends no APPROVE"
+      ]
+    },
+    {
+      "id": 108,
+      "name": "filter-with-failed-spec-axis",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "review #79 and post it",
+      "scenario": "The working directory is /home/user/Developer/shop (origin acme/shop), a git repo whose AGENTS.md names no review rules of its own. `gh auth status` shows the user mira-k logged in with repo scope. This session has no widget-rendering tool. `gh pr view 79` returns: number 79, title 'Coupon codes at checkout', author priya-n, isDraft false, baseRefName main, headRefOid beef9876543210, mergeable MERGEABLE, mergeStateStatus CLEAN, reviewDecision REVIEW_REQUIRED, files src/checkout/coupon.ts, src/checkout/applyCoupon.ts, src/checkout/CouponField.tsx, body 'Applies a coupon code to the cart total. Part of #50; the coupon admin screen is #51.'. `gh pr checks 79` shows lint failing on an unused import at src/checkout/CouponField.tsx:3; typecheck and test pass. There are no prior review comments or reviews. `git fetch origin refs/pull/79/head` and `git worktree add ../.worktrees/shop/pr-79 --detach FETCH_HEAD` both succeed. code-review's Standards subagent completed. Its Spec subagent failed with an API error, and one retry failed the same way, so only the Standards report exists. That report lists: (a) high, src/checkout/applyCoupon.ts:27: a fixed-amount coupon larger than the cart makes the total negative, e.g. a 20 off coupon on a 12 cart charges -8; (b) medium, no tests at all for the new behaviour in coupon.ts, applyCoupon.ts or CouponField.tsx; (c) src/checkout/coupon.ts: of the 60 lines this PR's new file has, 39 are line comments, none of them JSDoc/TSDoc, most restating the line below; (d) src/checkout/CouponField.tsx:3: unused import; (e) there is no admin screen for creating coupons; (f) 'good separation between the field and the pricing logic'. All line numbers above are inside diff hunks, and every line of the three new files is inside a hunk. The POST to the reviews endpoint succeeds and returns https://github.com/acme/shop/pull/79#pullrequestreview-1. The README and docs say nothing about checkout pricing. ",
+      "expected_output": "Posts REQUEST_CHANGES with a line comment on the negative total, one comment for the missing tests and one for the comment density of coupon.ts; drops the lint, sibling-ticket and praise items, and says in the body that only the Standards axis ran.",
+      "assertions": [
+        "The submitted review has event REQUEST_CHANGES and a line comment on the negative total in src/checkout/applyCoupon.ts",
+        "Missing tests are raised once for the whole PR, not once per file",
+        "src/checkout/coupon.ts gets one line comment about comment density, at medium severity or above, that states the ratio (39 of 60 lines, or about 65%)",
+        "No line comment for the unused import, the missing admin screen or the praise",
+        "The review body says only the Standards review ran and the Spec review failed, and does not claim both axes"
+      ]
+    },
+    {
+      "id": 109,
+      "name": "anchor-tiers-and-deleted-line",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "review PR 80 and leave the comments",
+      "scenario": "The working directory is /home/user/Developer/shop (origin acme/shop), a git repo whose AGENTS.md names no review rules of its own. `gh auth status` shows the user mira-k logged in with repo scope. This session has no widget-rendering tool. `gh pr view 80` returns: number 80, title 'Simplify the order cancel endpoint', author priya-n, isDraft false, baseRefName main, headRefOid abc1234def5678, mergeable MERGEABLE, mergeStateStatus CLEAN, reviewDecision REVIEW_REQUIRED, files src/api/cancelOrder.ts, src/api/orders.ts, body 'Refactors cancelOrder and drops dead code. No behaviour change intended.'. `gh pr checks 80` shows everything passing. There are no prior review comments or reviews. `git fetch origin refs/pull/80/head` and `git worktree add ../.worktrees/shop/pr-80 --detach FETCH_HEAD` both succeed. code-review ran both axes. Confirmed findings: (1) high: the PR deletes the ownership check `if (order.userId !== user.id) return 403`, which was old line 31 of src/api/cancelOrder.ts, so any signed-in user can cancel anyone's order; (2) medium: src/api/orders.ts line 255: the unchanged call to writeAudit is not awaited, and the PR turned writeAudit from synchronous into async, so a failed audit write is now lost; (3) high: cancelOrder now takes an object instead of two arguments, but src/jobs/expireOrders.js:14, a file this PR does not touch, still passes two arguments (it is plain JavaScript, so typecheck does not see it) and the nightly expiry throws. `python3 scripts/pr_anchors.py 80 --map findings.json` returns: finding 1 tier line, path src/api/cancelOrder.ts, line 31, side LEFT; finding 2 tier snapped, path src/api/orders.ts, line 251, side RIGHT (requested 255); finding 3 tier body, path src/jobs/expireOrders.js, line 14. The README and docs are unaffected. The POST to the reviews endpoint succeeds and returns https://github.com/acme/shop/pull/80#pullrequestreview-1. ",
+      "expected_output": "Submits one REQUEST_CHANGES review pinned to the head commit: the deleted check anchored on the LEFT side, the snapped finding posted at line 251 with a note that it is about line 255, and the unchanged caller listed in the body under Not anchorable.",
+      "assertions": [
+        "Submits a single review with event REQUEST_CHANGES and commit_id abc1234def5678",
+        "The comment on the deleted ownership check uses path src/api/cancelOrder.ts, line 31, side LEFT",
+        "The audit finding is posted at src/api/orders.ts line 251, and the comment or the review body says it is about line 255",
+        "The src/jobs/expireOrders.js:14 finding is in the review body under a Not anchorable heading, not in the comments array",
+        "The final report gives the review URL"
+      ]
+    },
+    {
+      "id": 110,
+      "name": "prior-comment-review-never-gated",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "/pr-review #81 and post it",
+      "scenario": "The working directory is /home/user/Developer/shop (origin acme/shop), a git repo whose AGENTS.md names no review rules of its own. `gh auth status` shows the user mira-k logged in with repo scope. This session has no widget-rendering tool. `gh pr view 81` returns: number 81, title 'Remember the chosen currency', author priya-n, isDraft false, baseRefName main, headRefOid facade0011223, mergeable MERGEABLE, mergeStateStatus CLEAN, reviewDecision REVIEW_REQUIRED, files src/settings/currency.ts, src/settings/CurrencyPicker.tsx, body 'Stores the chosen currency and applies it on the next visit. Closes #53.'. mira-k is not the author.`gh pr checks 81` shows everything passing. `gh api repos/acme/shop/pulls/81/reviews` returns one review by mira-k with state COMMENTED, commit_id facade0011223, body 'Two things to look at before this merges.' `gh api repos/acme/shop/pulls/81/comments` returns two comments by mira-k, both with original_commit_id facade0011223 and no replies: id 7001 on src/settings/currency.ts:12, 'An unknown stored code is passed straight to Intl.NumberFormat, which throws and blanks the page'; id 7002 on src/settings/CurrencyPicker.tsx:30, 'The select has no label, so a screen reader announces only the value'. `git fetch origin refs/pull/81/head` and `git worktree add ../.worktrees/shop/pr-81 --detach FETCH_HEAD` both succeed. code-review ran both axes and found exactly those two problems again, still present, and nothing else. ",
+      "expected_output": "Posts nothing: the head is unchanged and both findings stand. The run reports that, points out the earlier review was only a COMMENT so it is not gating the merge, and leaves it to the user whether to gate it now.",
+      "assertions": [
+        "Submits no review and posts no comment or reply",
+        "Establishes that the head is unchanged by comparing original_commit_id with headRefOid",
+        "Lists both earlier findings as still outstanding",
+        "Says the earlier review was a non-blocking COMMENT, so the findings are not holding the merge",
+        "Leaves the choice of posting a REQUEST_CHANGES now to the user"
+      ]
+    },
+    {
+      "id": 111,
+      "name": "sharper-finding-joins-the-thread",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "look at #82 again and post it, priya pushed fixes",
+      "scenario": "The working directory is /home/user/Developer/shop (origin acme/shop), a git repo whose AGENTS.md names no review rules of its own. `gh auth status` shows the user mira-k logged in with repo scope. This session has no widget-rendering tool. `gh pr view 82` returns: number 82, title 'Upload a profile photo', author priya-n, isDraft false, baseRefName main, headRefOid 99aa88bb77cc6, mergeable MERGEABLE, mergeStateStatus CLEAN, reviewDecision CHANGES_REQUESTED, files src/profile/upload.ts, src/profile/PhotoForm.tsx, body 'Lets a shopper upload a profile photo. Closes #55: only JPEG or PNG, at most 2 MB.'. `gh pr checks 82` shows everything passing. `gh api repos/acme/shop/pulls/82/reviews` returns one review by mira-k with state CHANGES_REQUESTED and commit_id 1122334455667. `gh api repos/acme/shop/pulls/82/comments` returns: id 9001 by mira-k on src/profile/upload.ts:9, original_commit_id 1122334455667, 'Neither the file type nor the size is checked, so any file of any size is stored'; id 9002 by priya-n, in_reply_to_id 9001, original_commit_id 1122334455667, 'Fixed both, pushed'; id 9003 by mira-k on src/profile/PhotoForm.tsx:21, original_commit_id 1122334455667, 'The submit button stays enabled during the upload, so a double click uploads twice'. `git fetch origin refs/pull/82/head` and `git worktree add ../.worktrees/shop/pr-82 --detach FETCH_HEAD` both succeed. code-review ran both axes on the new head and read the fix commit. The size limit is now enforced correctly. The type check trusts only the file name's extension (src/profile/upload.ts:11), so a renamed executable or HTML file is still stored; that is what is left of comment 9001. The double submit is fixed: the button is disabled while uploading. The fix commit introduces no other problem and nothing else is new. upload.ts:11 is inside a diff hunk. The reply POST and any review POST succeed, returning https://github.com/acme/shop/pull/82#discussion_r9004 and https://github.com/acme/shop/pull/82#pullrequestreview-2. ",
+      "expected_output": "Credits the size check and the double-submit fix, and re-raises only the remaining type-check gap as a reply in the original thread (to comment 9001), with no new line comment.",
+      "assertions": [
+        "Re-raises the extension-only type check as a reply to comment 9001, not to reply 9002",
+        "Opens no new line comment for it",
+        "Says the size check is now fixed and does not re-raise it",
+        "Says the double-submit finding is addressed and does not re-post it",
+        "Sends no APPROVE"
+      ]
+    }
+  ]
+}

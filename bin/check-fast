@@ -1,0 +1,179 @@
+#!/usr/bin/env bash
+# Fast per-file checks: nixfmt and statix (.nix), shellcheck (shell scripts), actionlint (workflows), esbuild and ast-grep (.ts/.tsx), rustfmt (.rs).
+# Usage: bin/check-fast [files...]   (no files: changed since merge base with origin/main, and clippy on each changed crate)
+# Findings print as `file:line: message`; the exit code is the verdict.
+# The checks take no lock; only a tool bundle build takes its own (not bin/check's).
+# Tools come from the root flake's check-fast-tools output, and for Rust from clippy-tools, each built
+# once and rooted in the worktree's git dir; rebuilt only when flake.lock or flake.nix is newer than its stamp.
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+gitdir=$(git rev-parse --absolute-git-dir)
+
+# Takes <lock wait in seconds, or empty for no limit> <out link> <installable> <stamp> <log or empty>, and holds the lock on fd 9.
+# shellcheck disable=SC2016 # expands in the inner bash
+build='flock ${1:+-w "$1"} 9 || exit 75
+[ -z "$5" ] || exec >"$5" 2>&1
+nix build --no-warn-dirty --no-write-lock-file --max-jobs 2 --cores 6 --out-link "$2" "$3" >&2 && touch "$4"'
+
+# has <bundle> <tool>...
+has() {
+  local root=$1 tool
+  shift
+  for tool in "$@"; do [ -e "$root/bin/$tool" ] || return 1; done
+}
+
+# bundle <flake output> <name in messages> <wait|block|background> <tool>...
+# Links the output at $gitdir/<flake output>; fails when there is no bundle to use. A bundle built
+# before these tools joined it is no use as a fallback.
+bundle() {
+  local attr=$1 name=$2 mode=$3 rc_build=0 log="" pid
+  local root=$gitdir/$attr stamp=$gitdir/$attr.stamp
+  shift 3
+  if has "$root" "$@" && [ -e "$stamp" ] && [ ! flake.lock -nt "$stamp" ] && [ ! flake.nix -nt "$stamp" ]; then
+    return 0
+  fi
+  # Own lock, not bin/check's: that one is held for minutes and would starve the build until the
+  # hook's timeout kills it. A failed or timed out build falls back to the previous bundle and
+  # leaves the stamp alone so a later run retries.
+  local lock=${XDG_RUNTIME_DIR:-/tmp}/agents-$attr.lock installable="git+file://$PWD#$attr"
+  if [ "$mode" != background ]; then
+    # Waiting briefly lets concurrent first builds queue; "block" has no timeout to beat.
+    local limit=15
+    if [ "$mode" = block ]; then
+      limit=""
+      echo "check-fast: building the $name bundle, or waiting for a build in progress" >&2
+    fi
+    bash -c "$build" _ "$limit" "$root" "$installable" "$stamp" "" 9>"$lock" || rc_build=$?
+  else
+    # The hook kills its whole process group after 20 seconds, too soon to fetch a toolchain and
+    # every time from the start, so the build gets a session of its own. A short wait covers a
+    # bundle that only needs linking.
+    log=$gitdir/$attr.log
+    setsid bash -c "$build" _ 0 "$root" "$installable" "$stamp" "$log" 9>"$lock" </dev/null >/dev/null 2>&1 &
+    pid=$!
+    if timeout 10 tail --pid="$pid" -f /dev/null; then
+      wait "$pid" || rc_build=$?
+    else
+      rc_build=75
+    fi
+  fi
+  [ "$rc_build" -ne 0 ] || return 0
+  if has "$root" "$@"; then
+    if [ "$rc_build" -eq 75 ]; then
+      echo "check-fast: $name bundle build in progress elsewhere; using the previous bundle" >&2
+    else
+      echo "check-fast: $name bundle rebuild failed (exit $rc_build); using the previous bundle" >&2
+    fi
+  elif [ "$rc_build" -eq 75 ]; then
+    echo "check-fast $name building, skipped"
+    return 1
+  else
+    echo "check-fast: building the $name bundle failed (exit $rc_build); no previous bundle to fall back on${log:+ (see $log)}" >&2
+    return 1
+  fi
+}
+
+tools_mode="wait"
+[ "$#" -gt 0 ] || tools_mode="block"
+bundle check-fast-tools tools "$tools_mode" nixfmt statix shellcheck esbuild || exit 0
+export PATH="$gitdir/check-fast-tools/bin:$PATH"
+
+candidates=() rust_gone=()
+if [ "$#" -gt 0 ]; then
+  for f in "$@"; do candidates+=("$(realpath -m --relative-to=. -- "$f")"); done
+else
+  base=$(git merge-base origin/main HEAD)
+  while IFS= read -r -d '' f; do candidates+=("$f"); done < <(
+    {
+      git diff -z --name-only --no-renames --diff-filter=d "$base"
+      git ls-files -z --others --exclude-standard
+    } | sort -zu
+  )
+  wait "$!"
+  # Its crate still has to build without it.
+  mapfile -d '' rust_gone < <(git diff -z --name-only --no-renames --diff-filter=D "$base" -- '*.rs' ':!legacy/**')
+  wait "$!"
+fi
+
+nix_files=() wf_files=() ts_files=() rust_files=()
+for f in "${candidates[@]}"; do
+  [ -f "$f" ] || continue
+  case "$f" in
+    *.nix) nix_files+=("$f") ;;
+    .github/workflows/*.yml | .github/workflows/*.yaml) wf_files+=("$f") ;;
+    *.ts | *.tsx) ts_files+=("$f") ;;
+  esac
+  # Given files get formatting only, so a manifest or a lock matters only to a run without arguments.
+  case "$f" in
+    legacy/*) ;;
+    *.rs) rust_files+=("$f") ;;
+    Cargo.toml | */Cargo.toml | Cargo.lock | */Cargo.lock) [ "$#" -gt 0 ] || rust_files+=("$f") ;;
+  esac
+done
+
+rc=0
+
+for f in "${nix_files[@]}"; do
+  if ! formatted=$(nixfmt --filename="$f" <"$f" 2>&1); then
+    # nixfmt reports parse errors as `file:line:col:`; keep file:line.
+    printf '%s\n' "$formatted" | sed -n '1s|^\([^:]*:[0-9]*\):[0-9]*:.*|\1: nixfmt could not parse the file|p;1q'
+    rc=1
+    continue
+  fi
+  # One finding per differing hunk, at the line where the file stops matching nixfmt.
+  hunks=$(diff -U0 "$f" <(printf '%s\n' "$formatted") | sed -n 's/^@@ -\([0-9]*\).*/\1/p' || true)
+  for line in $hunks; do
+    echo "$f:$line: not formatted by nixfmt (run: nixfmt $f)"
+    rc=1
+  done
+  [[ $f != legacy/* ]] || continue
+  # statix exits 0 on its own errors, such as a broken statix.toml, so any output fails too.
+  if ! raw=$(statix check -o errfmt "$f" 2>&1) || [ -n "$raw" ]; then
+    printf '%s\n' "$raw" | sed 's/^\([^>]*\)>\([0-9]*\):[0-9]*:[A-Z]:[0-9]*:/\1:\2: statix /'
+    rc=1
+  fi
+done
+
+bash .github/shellcheck.sh "${candidates[@]}" || rc=1
+
+if [ "${#wf_files[@]}" -gt 0 ]; then
+  # shellcheck disable=SC2016 # actionlint's Go template, not shell
+  out=$(actionlint -format '{{range $e := .}}{{$e.Filepath}}:{{$e.Line}}: {{$e.Message}}'$'\n''{{end}}' "${wf_files[@]}" 2>&1) || {
+    printf '%s\n' "$out"
+    rc=1
+  }
+fi
+
+if [ "${#ts_files[@]}" -gt 0 ]; then
+  bash .github/ts-syntax.sh "${ts_files[@]}" || rc=1
+  # sgconfig.yml at the root holds the rules and their ignores; explicit files still honour a rule's `ignores`.
+  # The verdict is the shared filter's output, as in bin/check, not ast-grep's exit code.
+  sg_rc=0
+  raw=$(ast-grep scan --json=stream "${ts_files[@]}" 2>&1) || sg_rc=$?
+  found=$(printf '%s\n' "$raw" | jq -R -r -f lint-rules/findings.jq)
+  if [ -n "$found" ]; then
+    printf '%s\n' "$found"
+    rc=1
+  elif [ "$sg_rc" -ne 0 ]; then
+    printf 'ast-grep failed: %s\n' "$raw"
+    rc=1
+  fi
+  # A same-line `// ast-grep-ignore` hides its own finding from the rule, so this check covers it.
+  bash lint-rules/typescript/check-suppression-reason.sh "${ts_files[@]}" || rc=1
+fi
+
+# The toolchain is a bundle of its own, so only a Rust file fetches it. Without arguments nothing
+# is waiting on a timeout, and clippy runs too; it compiles, too slow and too early after one edit.
+if [ $((${#rust_files[@]} + ${#rust_gone[@]})) -gt 0 ]; then
+  mode=block
+  [ "$#" -eq 0 ] || mode=background
+  if bundle clippy-tools "Rust tools" "$mode" cargo rustc rustfmt cargo-clippy; then
+    PATH="$gitdir/clippy-tools/bin:$PATH" bash .github/rust-check.sh format "${rust_files[@]}" || rc=1
+    if [ "$#" -eq 0 ]; then
+      PATH="$gitdir/clippy-tools/bin:$PATH" bash .github/rust-check.sh clippy-short "${rust_files[@]}" "${rust_gone[@]}" || rc=1
+    fi
+  fi
+fi
+
+exit "$rc"

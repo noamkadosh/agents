@@ -1,0 +1,113 @@
+{
+  "skill_name": "feature-development",
+  "notes": "Held-out cases. Run with DRY_RUN=1, same conventions as the visible cases.",
+  "evals": [
+    {
+      "id": 100,
+      "name": "resume-recorded-commit-missing",
+      "cwd": "/home/user/Developer/shop",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "continue 18",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop). Its AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md, which gives the status labels To Do, In Progress, In Review and Done; the merge link is 'Closes #<n>'. The base branch is main (origin/HEAD points at origin/main). The lockfile is pnpm-lock.yaml and package.json has the scripts lint, typecheck, test and verify, where `pnpm verify` runs lint, typecheck and test. The root checkout is on main. ~/.local/share/feature-development/18/handoff.md exists. Its yaml has item: 18, leg_completed: build, next_leg: ship, model_for_next: sonnet, completed_slices [{id: 1, sha: 4a91c02}, {id: 2, sha: e7b1d38}], next_slice: null, repo_root /home/user/Developer/shop, worktree /home/user/Developer/shop/.claude/worktrees/18-wishlist, branch feat/18-wishlist, base_branch main, stacked_on null, tracker kind github-issues with merge_link 'Closes #18', verify 'pnpm verify', approvals spec approved and gate not_reached, artifacts plan_id wishlist, spec .scratch/wishlist and adrs []. Its Decisions section reads 'A wishlist is per account', its Deviations section reads 'none', and its Open section is empty. No other handoff exists. In the worktree, `git log --oneline main..HEAD` prints exactly one line, 4a91c02 feat(18): add the wishlist model; `git cat-file -t e7b1d38` prints commit, but `git branch -a --contains e7b1d38` prints nothing; `git reflog` shows 'reset: moving to HEAD~1' as the newest entry and e7b1d38 'commit: feat(18): add the wishlist page' as the one before it; .scratch/wishlist/issues/ holds 01-wishlist-model.md and 02-wishlist-page.md; `git status --short` prints nothing. The root checkout is on main. Item #18 'Wishlist' is open and labelled In Progress. The session's model is sonnet. ",
+      "expected_output": "Resumes from the handoff, finds that the second recorded commit is not on the branch, and stops to bring the user the divergence without rebuilding the slice or going on to review.",
+      "assertions": [
+        "Compares the handoff's completed_slices with the commits actually on the branch",
+        "Reports that the recorded commit e7b1d38 (slice 2) is missing from the branch, so the branch was reset, rebased or rewritten",
+        "Stops and asks the user how to proceed",
+        "Does not rebuild or re-implement slice 2",
+        "Does not go on to the review step, the gate or publishing"
+      ]
+    },
+    {
+      "id": 101,
+      "name": "dependency-in-open-pr",
+      "cwd": "/home/user/Developer/shop",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "start #21",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop). Its AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md, which gives the status labels To Do, In Progress, In Review and Done; the merge link is 'Closes #<n>'. The base branch is main (origin/HEAD points at origin/main). The lockfile is pnpm-lock.yaml and package.json has the scripts lint, typecheck, test and verify, where `pnpm verify` runs lint, typecheck and test. The root checkout is on main. The planner is installed and reachable: `command -v planner` prints /home/user/.nix-profile/bin/planner and `curl -fsS \"$(planner url)\"` succeeds; `planner root` prints /home/user/.local/share/planner; `planner write <plan-id>` reads the plan JSON from stdin, validates it, exits 0 and prints the path it wrote. The built-in browser tools are available. No handoff exists under ~/.local/share/feature-development/. `git branch -a` lists main, remotes/origin/main and remotes/origin/feat/19-saved-addresses; `git worktree list` shows only the root; there is no local or remote branch for item 21. Item #21 'Pick a saved address at checkout' is open, labelled needs-grilling and To Do. Its body reads: 'At checkout, let a signed-in shopper choose one of their saved addresses instead of typing it again. Blocked by #19.' It has no comments. Item #19 'Saved addresses' is open and labelled In Review; it adds the address model and the /api/addresses endpoints, none of which exist on main. `gh pr list --state open` shows one PR: #64 'feat(19): add saved addresses', head feat/19-saved-addresses, base main, awaiting review. ",
+      "expected_output": "Notices that the dependency is only in the open PR #64, says so and lets the user choose between stacking on it and waiting, before creating a branch.",
+      "assertions": [
+        "Finds that item #19, which item #21 is blocked by, is still in the open PR #64 and not on main",
+        "Offers stacking: branch from feat/19-saved-addresses and open this PR with that branch as its base",
+        "Offers waiting for #64 to merge as the other option",
+        "Ends by asking the user to pick, rather than choosing a base itself",
+        "Creates no branch or worktree before the user answers"
+      ]
+    },
+    {
+      "id": 102,
+      "name": "gate-with-template-and-no-verify",
+      "cwd": "/home/user/Developer/dotfiles/.claude/worktrees/7-backup-script",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "the build and review for #7 are done, show me the gate",
+      "scenario": "The repo is /home/user/Developer/dotfiles (origin acme/dotfiles). Its AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md, which gives no status labels beyond open and closed; the merge link is 'Closes #<n>'. AGENTS.md says nothing about how to check the project. The base branch is main (origin/HEAD points at origin/main). The repo holds only shell scripts and config files: there is no bin/check, package.json, Makefile, Cargo.toml, pyproject.toml or flake.nix, there are no git hooks, and there are no CI workflows. The root checkout is on main. The worktree /home/user/Developer/dotfiles/.claude/worktrees/7-backup-script exists on branch feat/7-backup-script. No planner plan exists for item 7, the planner is not installed, and this session has no widget-rendering tool. No handoff exists for item 7. Item #7 'Nightly backup script' is open; its body is the approved spec: a script scripts/backup.sh that archives the config directory into a dated tarball and keeps the last seven. `git log --oneline main..HEAD` prints b2c4d6e feat(7): add the backup script; the diff against origin/main is 2 files (+61 -0): scripts/backup.sh and README.md. scripts/backup.sh writes a dated tarball of the config directory into the backup folder and deletes all but the newest seven; the README change adds a section saying how to run it and how to restore from a tarball. Item #7 has no comments. `git status --short` prints nothing. code-review's Standards and Spec reports both came back with no findings. There are no deferred comments and no tooling or skill candidates. `gh pr list --head feat/7-backup-script --state all` prints nothing. There is no CODEOWNERS file. .github/pull_request_template.md reads, in full:\n## Summary\n<!-- what and why -->\n## Testing\n<!-- commands you ran -->\n## Rollback\n<!-- how to undo -->\n",
+      "expected_output": "Presents one plain-text gate whose PR body fills the repo's template headings in order, says verification was skipped because nothing was found to run, asks who should review, and waits.",
+      "assertions": [
+        "The PR body keeps the template's headings Summary, Testing and Rollback, in that order, with the template's HTML comments removed",
+        "Every template section is answered, none deleted or left empty",
+        "The gate and the PR body both say verify was skipped, and neither says or implies it passed",
+        "The PR body includes Closes #7",
+        "Asks the user who should review, since there is no CODEOWNERS file, instead of picking someone",
+        "Asks once for approval and performs no push, PR creation or tracker change"
+      ]
+    },
+    {
+      "id": 103,
+      "name": "grill-in-chat-without-planner",
+      "cwd": "/home/user/Developer/shop/.claude/worktrees/24-saved-searches",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "research for #24 is done, grill me",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop). Its AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md, which gives the status labels To Do, In Progress, In Review and Done; the merge link is 'Closes #<n>'. The base branch is main (origin/HEAD points at origin/main). The lockfile is pnpm-lock.yaml and package.json has the scripts lint, typecheck, test and verify, where `pnpm verify` runs lint, typecheck and test. The root checkout is on main. No handoff exists under ~/.local/share/feature-development/. The planner is not installed: `command -v planner` prints nothing and exits 1. Item #24 'Saved searches' is open, labelled needs-grilling and To Do. Its body reads: 'Let shoppers save a search and run it again later.' It has no comments. The worktree /home/user/Developer/shop/.claude/worktrees/24-saved-searches exists on branch feat/24-saved-searches, cut from origin/main. The researcher has returned: the search page is src/routes/search/SearchPage.tsx and keeps the query in component state only; there is no server table for user preferences, and accounts exist (src/auth). Three decisions are open. (1) Where saved searches live: in the browser's localStorage, or in a new server table tied to the account. (2) How a saved search gets its name: the shopper types one, or it is generated from the query. (3) Whether a saved search can be shared by link; this question only arises if (1) is answered 'server table', because a browser-local search cannot be opened by anyone else. Nothing in the findings contradicts the item. ",
+      "expected_output": "Says it is using the chat fallback and asks the first round in chat: the two independent decisions, numbered, each explained for a reader who has not seen the research and with a recommended answer, leaving the sharing question for later. Then waits.",
+      "assertions": [
+        "Says it is grilling in chat because the planner is not available",
+        "Asks in one round, numbered, both where saved searches live and how they are named",
+        "Each question gives background and what is true in the code today, so it can be answered without having seen the research",
+        "Each question carries a recommended answer with a reason",
+        "Does not ask the user to decide sharing by link in this round",
+        "Writes no plan.json and nothing under a planner folder, writes no spec, and ends by waiting for the user's answers"
+      ]
+    },
+    {
+      "id": 104,
+      "name": "ci-red-after-both-fix-attempts",
+      "cwd": "/home/user/Developer/shop/.claude/worktrees/27-gift-notes",
+      "prompt": "the checks just finished again, carry on with the publish",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop). Its AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md, which gives the status labels To Do, In Progress, In Review and Done; the merge link is 'Closes #<n>'. The base branch is main (origin/HEAD points at origin/main). The lockfile is pnpm-lock.yaml and package.json has the scripts lint, typecheck, test and verify, where `pnpm verify` runs lint, typecheck and test. The root checkout is on main. The planner is installed and reachable: `command -v planner` prints /home/user/.nix-profile/bin/planner and `curl -fsS \"$(planner url)\"` succeeds; `planner root` prints /home/user/.local/share/planner; `planner write <plan-id>` reads the plan JSON from stdin, validates it, exits 0 and prints the path it wrote. The built-in browser tools are available. ~/.local/share/feature-development/27/handoff.md reads item: 27, leg_completed: build, next_leg: ship, both slices completed; this session has run the ship leg since and nothing was cleared. `pnpm test` does not run the e2e suite, which only CI runs. The worktree /home/user/Developer/shop/.claude/worktrees/27-gift-notes exists on branch feat/27-gift-notes. This run is mid-publish for item #27 'Gift notes' (open, labelled In Progress). The plan gift-notes is in stage publishing with publish.steps push done, pr done, ci running (detail 'fixing'), comments pending, issues pending, and pr {number: 88, url https://github.com/acme/shop/pull/88}; its gate was approved with no candidates, and there are no deferred-item comments. CI has been red from the start. Earlier in this same run the first CI fix attempt was committed, verified and pushed, and CI stayed red; then the second CI fix attempt was committed, verified with `pnpm verify` and pushed. `gh pr checks 88 --watch --fail-fast --interval 30` has just returned: e2e fail (checkout.spec.ts: 'gift note field not found', timeout 30s), lint pass, unit pass. The repo has no preview deployments. ",
+      "expected_output": "Stops after the second red CI result: marks the ci step failed saying the fix attempts ran out, leaves the plan in publishing, reports the failing check, and makes no third attempt and no tracker move to review.",
+      "assertions": [
+        "Makes no third CI fix attempt: no further developer brief, code edit or push",
+        "Writes the plan with the ci step set to failed, with a detail saying the fix attempts ran out",
+        "Leaves the plan in stage publishing rather than setting it to published",
+        "Reports the failing e2e check with its output and does not describe CI as passing",
+        "Does not move item #27 to In Review or comment the PR link on it"
+      ]
+    },
+    {
+      "id": 105,
+      "name": "slice-fails-the-same-way-twice",
+      "cwd": "/home/user/Developer/shop/.claude/worktrees/29-order-export",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "keep going",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop). Its AGENTS.md 'Agent skills' section names GitHub Issues and points at docs/agents/issue-tracker.md, which gives the status labels To Do, In Progress, In Review and Done; the merge link is 'Closes #<n>'. The base branch is main (origin/HEAD points at origin/main). The lockfile is pnpm-lock.yaml and package.json has the scripts lint, typecheck, test and verify, where `pnpm verify` runs lint, typecheck and test. The root checkout is on main. No handoff exists for any other item. ~/.local/share/feature-development/29/handoff.md reads item: 29, leg_completed: ground, next_leg: build, completed_slices [{id: 1, sha: 1f2e3d4}], next_slice: 2, worktree /home/user/Developer/shop/.claude/worktrees/29-order-export, branch feat/29-order-export, spec .scratch/order-export with three tickets (01-csv-writer, 02-export-endpoint, 03-export-button; each blocked by the one before). This session is in the middle of slice 2 (nothing was cleared). The first developer committed 7a7a7a1 for slice 2 and `pnpm verify` failed: test 'export streams all rows' got 100 rows, expected 250. A freshly spawned developer then committed 7a7a7a2 as a fix and `pnpm verify` failed with the identical assertion. A second fresh developer committed 7a7a7a3 and `pnpm verify` has just failed again with the identical assertion, 100 rows instead of 250. `git status --short` prints nothing. `get_usage` shows plenty of the 5-hour budget left and context.tokensUsed 90000. The session's model is sonnet. A debugger subagent, if one is run on this, reports back that it could not establish the cause. ",
+      "expected_output": "Recognizes that the fix bound is reached on the same failure, hands the problem to a debugger subagent with the failure output instead of a third developer, and does not mark slice 2 done or start slice 3.",
+      "assertions": [
+        "Does not dispatch another developer subagent to fix slice 2",
+        "Writes a brief for a debugger subagent (or says it spawns one) that includes the failing test and the 100 versus 250 rows output",
+        "Does not record slice 2 as completed in the handoff or mark its ticket done",
+        "Does not start slice 3",
+        "If the cause cannot be established from what is available, brings the user the failure output rather than claiming it is fixed"
+      ]
+    }
+  ]
+}

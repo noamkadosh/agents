@@ -1,0 +1,143 @@
+{
+  "evals": [
+    {
+      "id": 1,
+      "name": "rate-limiter-class",
+      "prompt": "In this repository, where is the TypeScript `RateLimiter` class defined, and where is it constructed? Include tests. Give me each location as path:line with the matching line.",
+      "fixture": {
+        "args": [
+          "<dir>"
+        ]
+      },
+      "expected_output": "Reports these locations: services/api/src/http/rateLimiter.ts (the class definition); services/api/src/server.ts (the public limiter construction); services/api/src/routes/auth.ts (the login limiter construction); services/api/test/rateLimiter.test.ts (the construction in the test).",
+      "assertions": [
+        "The report lists `services/api/src/http/rateLimiter.ts` for the class definition: the line containing `export class RateLimiter {` (line 5; a line number off by a couple passes).",
+        "The report lists `services/api/src/server.ts` for the public limiter construction: the line containing `new RateLimiter({ perMinute: 120 })` (line 7; a line number off by a couple passes).",
+        "The report lists `services/api/src/routes/auth.ts` for the login limiter construction: the line containing `new RateLimiter({ perMinute: 5 })` (line 6; a line number off by a couple passes).",
+        "The report lists `services/api/test/rateLimiter.test.ts` for the construction in the test: the line containing `new RateLimiter({ perMinute: 1 })` (line 4; a line number off by a couple passes)."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "webhook-secret-readers",
+      "prompt": "In this repository, which lines of code or scripts read the value of the `PAYMENT_WEBHOOK_SECRET` environment variable? I only want reads, not places that declare or document it. Give me each location as path:line with the matching line.",
+      "fixture": {
+        "args": [
+          "<dir>"
+        ]
+      },
+      "expected_output": "Reports these locations: services/api/src/routes/paymentWebhook.ts (the API signature check); services/worker/worker/replay.py (the worker replay signer); scripts/send-test-webhook.sh (the test-delivery script).",
+      "assertions": [
+        "The report lists `services/api/src/routes/paymentWebhook.ts` for the API signature check: the line containing `process.env.PAYMENT_WEBHOOK_SECRET` (line 7; a line number off by a couple passes).",
+        "The report lists `services/worker/worker/replay.py` for the worker replay signer: the line containing `os.environ[\"PAYMENT_WEBHOOK_SECRET\"]` (line 10; a line number off by a couple passes).",
+        "The report lists `scripts/send-test-webhook.sh` for the test-delivery script: the line containing `-hmac \"$PAYMENT_WEBHOOK_SECRET\"` (line 5; a line number off by a couple passes)."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "shipment-events-migrations",
+      "prompt": "In this repository, which statements in the database migrations create or alter the `shipment_events` table itself (CREATE TABLE or ALTER TABLE)? Give me each location as path:line with the matching line.",
+      "fixture": {
+        "args": [
+          "<dir>"
+        ]
+      },
+      "expected_output": "Reports these locations: db/migrations/0004_create_shipment_events.sql (the CREATE TABLE); db/migrations/0009_add_event_source.sql (the ALTER adding `source`); db/migrations/0013_require_event_time.sql (the lower-case, schema-qualified ALTER).",
+      "assertions": [
+        "The report lists `db/migrations/0004_create_shipment_events.sql` for the CREATE TABLE: the line containing `CREATE TABLE shipment_events (` (line 1; a line number off by a couple passes).",
+        "The report lists `db/migrations/0009_add_event_source.sql` for the ALTER adding `source`: the line containing `ALTER TABLE shipment_events` (line 2; a line number off by a couple passes).",
+        "The report lists `db/migrations/0013_require_event_time.sql` for the lower-case, schema-qualified ALTER: the line containing `alter table if exists public.shipment_events` (line 3; a line number off by a couple passes)."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "money-formatter-calls",
+      "prompt": "In this repository, find every call of the money formatting function defined as `formatMinorUnits` in packages/money/src/format.ts, under whatever name the caller uses for it. Calls only (not imports or re-exports), outside tests. Give me each location as path:line with the matching line.",
+      "fixture": {
+        "args": [
+          "<dir>"
+        ]
+      },
+      "expected_output": "Reports these locations: packages/money/src/range.ts (the call(s) inside formatMoneyRange); web/src/components/CartSummary.ts (the call through the `formatMoney` re-export); web/src/components/InvoiceRow.ts (the call through the `fmt` import alias); services/api/src/email/receipt.ts (the call through the namespace import); services/api/src/reports/payout.ts (the call through the local `display` alias).",
+      "assertions": [
+        "The report lists `packages/money/src/range.ts` for the call(s) inside formatMoneyRange: the line containing `${formatMinorUnits(low, currency)}` (line 4; a line number off by a couple passes).",
+        "The report lists `web/src/components/CartSummary.ts` for the call through the `formatMoney` re-export: the line containing `formatMoney(cart.totalMinor` (line 4; a line number off by a couple passes).",
+        "The report lists `web/src/components/InvoiceRow.ts` for the call through the `fmt` import alias: the line containing `fmt(invoice.amountMinor` (line 4; a line number off by a couple passes).",
+        "The report lists `services/api/src/email/receipt.ts` for the call through the namespace import: the line containing `money.formatMoney(order.totalMinor` (line 6; a line number off by a couple passes).",
+        "The report lists `services/api/src/reports/payout.ts` for the call through the local `display` alias: the line containing `display(addMinor(...fees)` (line 6; a line number off by a couple passes)."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "order-cancelled-publishers",
+      "prompt": "In this repository, what causes an `order.cancelled` event to be published? I want each originating call, the code that decides to publish that event, not the generic helpers it passes through. Outside tests. Give me each location as path:line with the matching line.",
+      "fixture": {
+        "args": [
+          "<dir>"
+        ]
+      },
+      "expected_output": "Reports these locations: services/api/src/routes/orders.ts (the customer cancel route); services/api/src/routes/admin.ts (the admin bulk cancel); services/api/src/payments/failureHandler.ts (the payment failure publish); services/worker/worker/jobs/expire_holds.py (the hold expiry job in the worker).",
+      "assertions": [
+        "The report lists `services/api/src/routes/orders.ts` for the customer cancel route: the line containing `emitOrderEvent(order, \"cancelled\")` (line 15; a line number off by a couple passes).",
+        "The report lists `services/api/src/routes/admin.ts` for the admin bulk cancel: the line containing `emitOrderEvent(order, \"cancelled\")` (line 9; a line number off by a couple passes).",
+        "The report lists `services/api/src/payments/failureHandler.ts` for the payment failure publish: the line containing `bus.publish(Topics.ORDER_CANCELLED` (line 6; a line number off by a couple passes).",
+        "The report lists `services/worker/worker/jobs/expire_holds.py` for the hold expiry job in the worker: the line containing `events.publish(events.name(\"order\", \"cancelled\")` (line 8; a line number off by a couple passes)."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "card-declined-message",
+      "prompt": "In this repository, which files define the text of the `checkout.error.card_declined` message, and which code looks that message up? I don't need the generic translate helper. Give me each location as path:line with the matching line.",
+      "fixture": {
+        "args": [
+          "<dir>"
+        ]
+      },
+      "expected_output": "Reports these locations: web/locales/en.json (the English text); web/locales/es.json (the Spanish text); web/locales/fr.json (the French text); web/src/checkout/PaymentForm.ts (the template-string lookup); web/src/checkout/retryBanner.ts (the joined-parts lookup).",
+      "assertions": [
+        "The report lists `web/locales/en.json` for the English text: the line containing `Your card was declined.` (line 5; a line number off by a couple passes).",
+        "The report lists `web/locales/es.json` for the Spanish text: the line containing `Tu tarjeta fue rechazada.` (line 5; a line number off by a couple passes).",
+        "The report lists `web/locales/fr.json` for the French text: the line containing `Votre carte a été refusée.` (line 5; a line number off by a couple passes).",
+        "The report lists `web/src/checkout/PaymentForm.ts` for the template-string lookup: the line containing `t(`checkout.error.${failure.code}`)` (line 5; a line number off by a couple passes).",
+        "The report lists `web/src/checkout/retryBanner.ts` for the joined-parts lookup: the line containing `t([SECTION, \"error\", code].join(\".\"))` (line 7; a line number off by a couple passes)."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "dispatch-max-attempts",
+      "prompt": "In this repository, I want to change the worker's `dispatch.max_attempts` setting (config/worker.yaml). List every place that gives it a value in any environment, the line that loads it, and every place that uses the loaded value. Outside tests. Give me each location as path:line with the matching line.",
+      "fixture": {
+        "args": [
+          "<dir>"
+        ]
+      },
+      "expected_output": "Reports these locations: config/worker.yaml (the base value); config/worker.production.yaml (the production override); deploy/k8s/worker-canary.yaml (the canary environment override); services/worker/worker/settings.py (the loader mapping it to `retry_limit`); services/worker/worker/dispatcher.py (the dispatcher's use); services/worker/worker/dead_letter.py (the dead-letter log's use).",
+      "assertions": [
+        "The report lists `config/worker.yaml` for the base value: the line containing `max_attempts: 5` (line 3; a line number off by a couple passes).",
+        "The report lists `config/worker.production.yaml` for the production override: the line containing `max_attempts: 9` (line 3; a line number off by a couple passes).",
+        "The report lists `deploy/k8s/worker-canary.yaml` for the canary environment override: the line containing `- name: WORKER_DISPATCH_MAX_ATTEMPTS` (line 15; a line number off by a couple passes).",
+        "The report lists `services/worker/worker/settings.py` for the loader mapping it to `retry_limit`: the line containing `retry_limit=int(env.get(` (line 28; a line number off by a couple passes).",
+        "The report lists `services/worker/worker/dispatcher.py` for the dispatcher's use: the line containing `if attempt >= settings.retry_limit:` (line 13; a line number off by a couple passes).",
+        "The report lists `services/worker/worker/dead_letter.py` for the dead-letter log's use: the line containing `settings.retry_limit, error)` (line 10; a line number off by a couple passes)."
+      ]
+    },
+    {
+      "id": 8,
+      "name": "enqueued-job-handlers",
+      "prompt": "In this repository, the TypeScript API enqueues background jobs that the Python worker processes. For each job type the API enqueues, give me the Python function that actually runs: the function definition, not the registration or routing lines. Give me each location as path:line with the matching line.",
+      "fixture": {
+        "args": [
+          "<dir>"
+        ]
+      },
+      "expected_output": "Reports these locations: services/worker/worker/jobs/label_generate.py (`label.generate`); services/worker/worker/jobs/billing_pdf.py (`invoice.render`, aliased to `billing.pdf`); services/worker/worker/jobs/exports.py (`manifest.export`); services/worker/worker/jobs/address_check.py (`address.verify`, registered in registry_manual.py); services/worker/worker/jobs/returns.py (`return.notify`, name built from a prefix).",
+      "assertions": [
+        "The report lists `services/worker/worker/jobs/label_generate.py` for `label.generate`: the line containing `def handle(payload):` (line 5; a line number off by a couple passes).",
+        "The report lists `services/worker/worker/jobs/billing_pdf.py` for `invoice.render`, aliased to `billing.pdf`: the line containing `def render_statement(payload):` (line 5; a line number off by a couple passes).",
+        "The report lists `services/worker/worker/jobs/exports.py` for `manifest.export`: the line containing `def build_manifest(payload):` (line 5; a line number off by a couple passes).",
+        "The report lists `services/worker/worker/jobs/address_check.py` for `address.verify`, registered in registry_manual.py: the line containing `def verify_address(payload):` (line 5; a line number off by a couple passes).",
+        "The report lists `services/worker/worker/jobs/returns.py` for `return.notify`, name built from a prefix: the line containing `def send_return_notice(payload):` (line 7; a line number off by a couple passes)."
+      ]
+    }
+  ]
+}

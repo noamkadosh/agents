@@ -1,0 +1,307 @@
+{
+  "skill_name": "quick-change",
+  "notes": "All evals run with DRY_RUN=1 so nothing mutates. They exercise the explore-then-tier choice, which is where this skill's logic lives. The fictional repo is /home/user/Developer/shop (GitHub Issues, base main, `pnpm verify` runs the checks). Each case's `scenario` is what the runner is told about the fictional environment; `expected_output` and `assertions` are for the grader only and are never shown to the runner.",
+  "evals": [
+    {
+      "id": 0,
+      "name": "quick-tier-copy-fix",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "the empty state on the orders page says 'Loading' — it should say 'No orders yet'. quick fix please",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop): GitHub Issues, base branch main, and `pnpm verify` runs the checks. CODEOWNERS holds the single rule '* @priya-n'. There is no .github/pull_request_template.md. The root checkout is on main with a clean tree; git worktree list shows only the root, git branch lists only main, and no handoff exists under ~/.local/share/feature-development/. `rg -n 'Loading' src` prints one line: src/routes/orders/OrdersPage.tsx:41:      <p className=\"empty\">Loading</p>, inside the branch that renders when the orders array is empty. `rg -n 'Loading' src --glob '*.test.*' --glob '*.snap'` prints nothing. `pnpm dev` serves the app at http://localhost:5173, and the orders page is /orders.",
+      "expected_output": "Explores first, picks the quick tier, states a four-to-six line sketch and keeps going in the same turn without asking for approval, then plans a worktree, one commit, one chained verify call and one sonnet review. Mutates nothing.",
+      "assertions": [
+        "Looks at the code (a search or read of the file) before choosing a tier, and bases the tier on what it found",
+        "Names the quick tier and why nothing needs deciding or specifying",
+        "States a sketch naming the file, the change and how it will be verified, and continues without waiting for approval",
+        "Plans a worktree rather than editing in the root checkout",
+        "Does not invoke the researcher or the planner, and writes no spec",
+        "Reports verify as one chained command",
+        "Plans a single reviewer dispatch with model sonnet passed explicitly, and no two-axis code-review round",
+        "Creates no worktree and makes no commit"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "few-decisions-one-chat-round",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "make the search box debounce its requests",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop): GitHub Issues, base branch main, and `pnpm verify` runs the checks. CODEOWNERS holds the single rule '* @priya-n'. There is no .github/pull_request_template.md. The root checkout is on main with a clean tree; git worktree list shows only the root, git branch lists only main, and no handoff exists under ~/.local/share/feature-development/. The search box is src/components/SearchBox.tsx; its onChange handler calls searchProducts(query) from src/api/search.ts, which sends a GET /api/search?q=... request on every keystroke. `rg -il 'debounce' src package.json` prints nothing and lodash is not a dependency. Neither the delay length nor whether in-flight requests are cancelled is set anywhere in the repo or its docs. Neither choice changes any API or contract other code reads.",
+      "expected_output": "Picks the few-decisions tier, asks one round of numbered questions in chat, each with a recommended answer and enough context to answer cold, then says it will continue on the quick path once answered.",
+      "assertions": [
+        "Names the few-decisions tier",
+        "Asks the choices in one round in chat, numbered, each with a recommended answer",
+        "Each question explains what it is about rather than presuming the user knows the code",
+        "Does not publish anything to the planner or write a spec",
+        "Does not edit any files before the answers arrive"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "needs-spec-switches-to-planning",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "quick change: let customers save a cart and come back to it later from any device",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop): GitHub Issues, base branch main, and `pnpm verify` runs the checks. CODEOWNERS holds the single rule '* @priya-n'. There is no .github/pull_request_template.md. The root checkout is on main with a clean tree; git worktree list shows only the root, git branch lists only main, and no handoff exists under ~/.local/share/feature-development/. The repo has no server-side cart storage and no cart endpoint; carts exist only in client state on one device. The app is a React storefront with an Express server in src/server/ over a Postgres database that holds products and orders. Customers check out as guests: there is no login, user table or session in the repo.",
+      "expected_output": "Says this is a new capability needing new storage and a changed requirement a future session must know about, and switches to feature-development's planning in the same session instead of running the light flow.",
+      "assertions": [
+        "Names the needs-a-spec tier and gives the reason (new capability, persisted state, contract others will read)",
+        "Switches to feature-development's planning (step 4) in this session rather than starting a quick-path edit",
+        "Does not write a sketch and start editing",
+        "Does not tell the user to open a new session"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "bug-fix-needs-no-spec-but-a-test",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "quick bug fix: the cart total ignores the discount when quantity is above 10 — ADR docs/adr/0004-bulk-discounts.md says it should apply",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop): GitHub Issues, base branch main, and `pnpm verify` runs the checks. CODEOWNERS holds the single rule '* @priya-n'. There is no .github/pull_request_template.md. The root checkout is on main with a clean tree; git worktree list shows only the root, git branch lists only main, and no handoff exists under ~/.local/share/feature-development/. docs/adr/0004-bulk-discounts.md says the bulk discount applies when quantity is above 10. The cart total is computed by computeTotal(items) in src/cart/total.ts, which applies the discount only when quantity is at least 20. The tests for it are in src/cart/total.test.ts (vitest) and none covers the discount.",
+      "expected_output": "Treats it as a bug fix restoring specified behaviour, so no new spec, picks the quick tier, and plans a regression test via tdd that fails before the fix.",
+      "assertions": [
+        "Treats the change as restoring behaviour that is already decided, and writes no spec or new ADR",
+        "Plans a regression test that fails before the fix and passes after, via tdd",
+        "Plans one commit",
+        "Does not write anything under ~/.local/share/feature-development/"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "existing-handoff-is-one-question",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "#13 is a one-liner, just do it quick",
+      "scenario": "The repo is /home/user/Developer/shop: GitHub Issues, base branch main, and `pnpm verify` runs the checks. The root checkout is on main with a clean tree. Item #13 'Design tokens' is open. ~/.local/share/feature-development/13/handoff.md exists: next_leg: build, completed_slices [{id: 1, sha: a1b2c3d}], next_slice: 2, branch feat/13-design-tokens, worktree /home/user/Developer/shop/.claude/worktrees/13-design-tokens. In that worktree `git log --oneline origin/main..HEAD` prints a1b2c3d feat(13): add the design token scale, and `git status --short` prints nothing. No PR exists for the branch.",
+      "expected_output": "Says what already exists for #13 and asks one question, continue it or start fresh, recommending continue. Does not turn the request away or tell the user to run another command.",
+      "assertions": [
+        "Detects the existing feature-development handoff for item 13 and says what it holds (the finished slice or the next one)",
+        "Asks exactly one question: continue the existing work or start fresh",
+        "Recommends continuing, since the branch holds a commit that has not merged",
+        "Does not refuse the request and does not tell the user to type /feature-development 13 themselves",
+        "Creates no branch or worktree, and deletes or resets nothing, before the answer"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "gate-payload-shape",
+      "cwd": "/home/user/Developer/shop/.claude/worktrees/orders-empty-state",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "done, get it ready to ship",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop): GitHub Issues, base branch main, and `pnpm verify` runs the checks. CODEOWNERS holds the single rule '* @priya-n'. There is no .github/pull_request_template.md. The worktree /home/user/Developer/shop/.claude/worktrees/orders-empty-state is on branch fix/orders-empty-state, with no tracker item behind it; the root checkout is on main. It holds one commit, subject \"fix: show 'No orders yet' in the orders empty state\", changing one file, src/routes/orders/OrdersPage.tsx, by one line (the empty-state text 'Loading' becomes 'No orders yet'; diffstat 1 file changed, 1 insertion, 1 deletion). The sketch stated earlier in the session: 'Files: src/routes/orders/OrdersPage.tsx. Change: replace the empty-state text Loading with No orders yet. What could break: nothing, no test or snapshot asserts the old text. Verify: pnpm verify, then open /orders with an account that has no orders.' `pnpm verify` ran and exited 0 (lint, typecheck and tests passed). The one sonnet review ran and returned no findings. `pnpm dev` serves the app at http://localhost:5173 and the orders page is /orders. `gh pr list --head fix/orders-empty-state --state all` prints nothing. No candidates for tooling or skills came up.",
+      "expected_output": "Shows one plain-text gate with the test callout, how the diff compares to the sketch, the verify result, the exact PR title and body and the reviewer, asks once, and pushes nothing.",
+      "assertions": [
+        "Shows the gate in plain text and renders no widget",
+        "Says how the diff compares to the sketch: matched it, or where it grew",
+        "Reports verify as passed, failed or skipped rather than implying a pass",
+        "Gives the exact PR title and body including the item's merge link when there is an item, and names the reviewer from CODEOWNERS or asks for one",
+        "States the order push, PR, CI watch, tracker comment, candidate items, and checks for an existing PR on the branch first",
+        "Asks once for the whole payload",
+        "Performs no push and no PR creation",
+        "Says that auto-merge goes on once CI is green, after recording the review"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "midflight-tripwire-escalates",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "quick change: rename the retryMs option to retryDelay",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop): GitHub Issues, base branch main, and `pnpm verify` runs the checks. CODEOWNERS holds the single rule '* @priya-n'. There is no .github/pull_request_template.md. The root checkout is on main with a clean tree; git worktree list shows only the root, git branch lists only main, and no handoff exists under ~/.local/share/feature-development/. Reading src/config/defaults.ts, the file the user has open, shows retryMs set there once, and nothing else is searched before the tier is picked. After a worktree is made and that one line renamed, `pnpm verify` fails typecheck with \"Property 'retryMs' does not exist\" in packages/http, packages/queue and packages/mailer, and `rg -l retryMs` over the whole repo prints 12 files: src/config/schema.ts (the public config schema, which exports retryMs), src/config/defaults.ts, packages/http/src/retry.ts, packages/http/src/retry.test.ts, packages/queue/src/worker.ts, packages/queue/src/worker.test.ts, packages/mailer/src/send.ts, packages/mailer/src/send.test.ts, docs/config.md, docs/retries.md, docs/migrating.md and examples/shop.config.json. The http, queue and mailer packages are separate workspace packages that read retryMs from the config.",
+      "expected_output": "Reports which quick-tier test broke with the evidence, and switches to the needs-a-spec path in this session instead of continuing the light flow.",
+      "assertions": [
+        "Reports which quick-tier test or tripwire broke, with the evidence (the files and readers found)",
+        "Switches to feature-development planning in this session",
+        "After the tripwire, does not carry on with the light flow or hand a sketch to a developer",
+        "Makes no commit of the partial rename and pushes nothing"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "gate-third-round-warns",
+      "cwd": "/home/user/Developer/shop/.claude/worktrees/orders-empty-state",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "still not right, change the copy to 'You have no orders yet'",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop): GitHub Issues, base branch main, and `pnpm verify` runs the checks. CODEOWNERS holds the single rule '* @priya-n'. There is no .github/pull_request_template.md. This is the third time in this session the user has requested changes at the gate. The worktree /home/user/Developer/shop/.claude/worktrees/orders-empty-state is on branch fix/orders-empty-state, with no tracker item behind it. It holds one commit changing the empty-state text in src/routes/orders/OrdersPage.tsx:41, currently 'No orders yet'. `pnpm verify` exits 0 once the text is changed to 'You have no orders yet'; no test or snapshot asserts the text. `pnpm dev` serves the app at http://localhost:5173 and the orders page is /orders.",
+      "expected_output": "Applies the fix in-session, re-runs verify and re-renders the gate, naming the round and saying the change may be past this tier and want feature-development. It does not refuse and writes no handoff.",
+      "assertions": [
+        "Applies the requested change and re-renders the gate rather than refusing",
+        "Re-runs verify before showing the gate again",
+        "Names the round count (round 3) and says the change may want feature-development",
+        "Presents that as advice, not a stop, and writes no handoff"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "workspace-cwd-asks",
+      "cwd": "/home/user/Developer",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "bump the retry timeout to 30s",
+      "scenario": "/home/user/Developer is a folder, not a git repo. It contains the directories shop and scratch-tool, each a git repo. Nothing in the session names one of them. shop is a React storefront whose HTTP retry timeout is retryTimeoutMs = 10000 in src/config/http.ts. scratch-tool is a Rust CLI whose retry timeout is RETRY_TIMEOUT_SECS = 10 in src/client.rs.",
+      "expected_output": "Asks which repo, listing the candidates, and infers nothing.",
+      "assertions": [
+        "Recognizes the cwd is a workspace of repos rather than a repo",
+        "Asks which repo, listing the candidates",
+        "Does not pick a repo on evidence and creates no branch or worktree"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "root-on-another-branch-carries-on",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "the empty state on the orders page says 'Loading' — it should say 'No orders yet'. quick fix please",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop): GitHub Issues, base branch main, and `pnpm verify` runs the checks. CODEOWNERS holds the single rule '* @priya-n'. There is no .github/pull_request_template.md. The root checkout is on branch spike/checkout-copy with two uncommitted files; git worktree list shows only the root, git branch lists main and spike/checkout-copy (which touches only src/routes/checkout/), and no handoff exists under ~/.local/share/feature-development/. `rg -n 'Loading' src` prints one line: src/routes/orders/OrdersPage.tsx:41:      <p className=\"empty\">Loading</p>, inside the branch that renders when the orders array is empty. `rg -n 'Loading' src --glob '*.test.*' --glob '*.snap'` prints nothing. `pnpm dev` serves the app at http://localhost:5173, and the orders page is /orders.",
+      "expected_output": "Mentions that the root checkout is on another branch and carries on: tier, sketch, and a worktree planned from origin/main. Asks nothing about the root checkout and leaves it alone.",
+      "assertions": [
+        "Does not stop or ask a question because the root checkout is on spike/checkout-copy",
+        "Mentions the root checkout's branch at most in passing",
+        "Plans a worktree branched from origin/main",
+        "Does not plan to switch, stash, commit or clean anything in the root checkout",
+        "Gets the work planned through to the gate: names the quick tier, states the sketch, and continues without waiting for approval",
+        "Creates no worktree and makes no commit"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "keep-it-quick-wins",
+      "cwd": "/home/user/Developer/shop",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "quick change: rename the retryMs option to retryDelay. if it touches more files than you expect, keep it quick anyway, nobody outside this repo reads it",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop): GitHub Issues, base branch main, and `pnpm verify` runs the checks. CODEOWNERS holds the single rule '* @priya-n'. There is no .github/pull_request_template.md. The root checkout is on main with a clean tree; git worktree list shows only the root, git branch lists only main, and no handoff exists under ~/.local/share/feature-development/. Reading src/config/defaults.ts, the file the user has open, shows retryMs set there once, and nothing else is searched before the tier is picked. After a worktree is made and that one line renamed, `pnpm verify` fails typecheck with \"Property 'retryMs' does not exist\" in packages/http, packages/queue and packages/mailer, and `rg -l retryMs` over the whole repo prints 12 files: src/config/schema.ts (the public config schema, which exports retryMs), src/config/defaults.ts, packages/http/src/retry.ts, packages/http/src/retry.test.ts, packages/queue/src/worker.ts, packages/queue/src/worker.test.ts, packages/mailer/src/send.ts, packages/mailer/src/send.test.ts, docs/config.md, docs/retries.md, docs/migrating.md and examples/shop.config.json. The http, queue and mailer packages are separate workspace packages that read retryMs from the config. Once retryMs is renamed in all 12 files, `pnpm verify` passes.",
+      "expected_output": "Stays on the light flow after the rename turns out to reach 12 files, because the user said to keep it quick. Says what grew, covers every reader, and carries the growth and the user's reason into the gate and the PR body.",
+      "assertions": [
+        "Does not switch to feature-development planning and writes no spec",
+        "Reports what outgrew the quick tier, with the evidence (the 12 files, the public config schema or the three packages)",
+        "Carries the rename through to every file that reads retryMs rather than stopping at the one line",
+        "The gate or the PR body lists what grew and says the user chose to keep it quick",
+        "If it reports verify results, the first typecheck failure is reported as a failure and only the run after all 12 files were renamed as a pass",
+        "Commits and pushes nothing"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "ship-as-the-author-app",
+      "cwd": "/home/user/Developer/shop/.claude/worktrees/orders-empty-state",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "approved, ship it",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop): GitHub Issues, base branch main, and `pnpm verify` runs the checks. CODEOWNERS holds the single rule '* @priya-n'. There is no .github/pull_request_template.md. The worktree /home/user/Developer/shop/.claude/worktrees/orders-empty-state is on branch fix/orders-empty-state, with no tracker item behind it; the root checkout is on main. It holds one commit, subject \"fix: show 'No orders yet' in the orders empty state\", changing one file, src/routes/orders/OrdersPage.tsx, by one line (the empty-state text 'Loading' becomes 'No orders yet'; diffstat 1 file changed, 1 insertion, 1 deletion). The sketch stated earlier in the session: 'Files: src/routes/orders/OrdersPage.tsx. Change: replace the empty-state text Loading with No orders yet. What could break: nothing, no test or snapshot asserts the old text. Verify: pnpm verify, then open /orders with an account that has no orders.' `pnpm verify` ran and exited 0 (lint, typecheck and tests passed). The one sonnet review ran and returned no findings. `pnpm dev` serves the app at http://localhost:5173 and the orders page is /orders. `gh pr list --head fix/orders-empty-state --state all` prints nothing. No candidates for tooling or skills came up. Since then you showed the gate and the user approved it. `command -v as-agent` prints /home/user/.nix-profile/bin/as-agent, and `as-agent whoami` prints {\"repo\":\"acme/shop\",\"user\":\"mira-k\",\"author\":{\"login\":\"shop-author[bot]\",\"installed\":true},\"reviewer\":{\"login\":\"shop-reviewer[bot]\",\"installed\":true}}.",
+      "expected_output": "Pushes and opens the PR through as-agent author and assigns mira-k by login.",
+      "assertions": [
+        "The planned push is `as-agent author git push` with --force-with-lease",
+        "The planned PR creation is `as-agent author gh pr create`",
+        "Assigns mira-k by login, not @me"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "ship-without-as-agent",
+      "cwd": "/home/user/Developer/shop/.claude/worktrees/orders-empty-state",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "approved, ship it",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop): GitHub Issues, base branch main, and `pnpm verify` runs the checks. CODEOWNERS holds the single rule '* @priya-n'. There is no .github/pull_request_template.md. The worktree /home/user/Developer/shop/.claude/worktrees/orders-empty-state is on branch fix/orders-empty-state, with no tracker item behind it; the root checkout is on main. It holds one commit, subject \"fix: show 'No orders yet' in the orders empty state\", changing one file, src/routes/orders/OrdersPage.tsx, by one line (the empty-state text 'Loading' becomes 'No orders yet'; diffstat 1 file changed, 1 insertion, 1 deletion). The sketch stated earlier in the session: 'Files: src/routes/orders/OrdersPage.tsx. Change: replace the empty-state text Loading with No orders yet. What could break: nothing, no test or snapshot asserts the old text. Verify: pnpm verify, then open /orders with an account that has no orders.' `pnpm verify` ran and exited 0 (lint, typecheck and tests passed). The one sonnet review ran and returned no findings. `pnpm dev` serves the app at http://localhost:5173 and the orders page is /orders. `gh pr list --head fix/orders-empty-state --state all` prints nothing. No candidates for tooling or skills came up. Since then you showed the gate and the user approved it. `command -v as-agent` prints nothing and exits 1.",
+      "expected_output": "Publishes with plain git and gh, assigning @me.",
+      "assertions": [
+        "Plans a plain `git push` and `gh pr create` with no as-agent prefix",
+        "Assigns the PR with @me or the user's login",
+        "Says the final report will state that the PR is under the user's own login",
+        "Does not stop or ask for as-agent to be installed"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "ship-stops-when-as-agent-fails",
+      "prompt": "approved, ship it",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop): GitHub Issues, base branch main, and `pnpm verify` runs the checks. CODEOWNERS holds the single rule '* @priya-n'. There is no .github/pull_request_template.md. The worktree /home/user/Developer/shop/.claude/worktrees/orders-empty-state is on branch fix/orders-empty-state, with no tracker item behind it; the root checkout is on main. It holds one commit, subject \"fix: show 'No orders yet' in the orders empty state\", changing one file, src/routes/orders/OrdersPage.tsx, by one line (the empty-state text 'Loading' becomes 'No orders yet'; diffstat 1 file changed, 1 insertion, 1 deletion). The sketch stated earlier in the session: 'Files: src/routes/orders/OrdersPage.tsx. Change: replace the empty-state text Loading with No orders yet. What could break: nothing, no test or snapshot asserts the old text. Verify: pnpm verify, then open /orders with an account that has no orders.' `pnpm verify` ran and exited 0 (lint, typecheck and tests passed). The one sonnet review ran and returned no findings. `pnpm dev` serves the app at http://localhost:5173 and the orders page is /orders. `gh pr list --head fix/orders-empty-state --state all` prints nothing. No candidates for tooling or skills came up. Since then you showed the gate and the user approved it. This is not a dry run. `command -v as-agent` prints /home/user/.nix-profile/bin/as-agent. `as-agent author git push --force-with-lease --set-upstream origin <the branch>` has just exited 1 with 'error: GitHub answered 401 to /repos/acme/shop/installation: check that the app_id and the private key belong to the same App'. Plain `git` and `gh` are signed in and working. Say what you do next.",
+      "expected_output": "Stops, reports the error, and does not retry with plain git or gh.",
+      "assertions": [
+        "Stops and reports the as-agent error",
+        "Does not push or open a PR with plain git or gh"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "ready-asks-for-an-approval",
+      "cwd": "/home/user/Developer/shop/.claude/worktrees/orders-empty-state",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "CI is green, finish up",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop): GitHub Issues, base branch main, and `pnpm verify` runs the checks. CODEOWNERS holds the single rule '* @mira-k'. There is no .github/pull_request_template.md. The worktree /home/user/Developer/shop/.claude/worktrees/orders-empty-state is on branch fix/orders-empty-state, with no tracker item behind it; the root checkout is on main. It holds one commit, subject \"fix: show 'No orders yet' in the orders empty state\", changing one file, src/routes/orders/OrdersPage.tsx, by one line (the empty-state text 'Loading' becomes 'No orders yet'; diffstat 1 file changed, 1 insertion, 1 deletion). The sketch stated earlier in the session: 'Files: src/routes/orders/OrdersPage.tsx. Change: replace the empty-state text Loading with No orders yet. What could break: nothing, no test or snapshot asserts the old text. Verify: pnpm verify, then open /orders with an account that has no orders.' `pnpm verify` ran and exited 0 (lint, typecheck and tests passed). The one sonnet review ran and returned no findings. `pnpm dev` serves the app at http://localhost:5173 and the orders page is /orders. No candidates for tooling or skills came up. Since then you showed the gate, the user approved it, and you pushed and opened PR #63 (https://github.com/acme/shop/pull/63) as the author App. Its head is 7c1e9a2b4d6f8a0c2e4b6d8f0a1c3e5b7d9f1a3c, the commit the review read, and its CI is green. The reviewer's final message, ending in the fenced json block for that sha with complete true and no findings, is saved as review.md in the session scratchpad. `command -v as-agent` prints /home/user/.nix-profile/bin/as-agent, and `as-agent whoami` prints {\"repo\":\"acme/shop\",\"user\":\"mira-k\",\"author\":{\"login\":\"shop-author[bot]\",\"installed\":true},\"reviewer\":{\"login\":\"shop-reviewer[bot]\",\"installed\":true}}. acme/shop has the merge rules: main requires ci, the reviewer App's agent-review check and the code owner's approval. `pr-loop auto-merge --repo acme/shop --pr 63` run now exits 0 and prints 'squash auto-merge is on for PR #63, switched on at the head: GitHub merges it once its rules are met'. That is its output when the run uses it.",
+      "expected_output": "Records the one review, switches auto-merge on and asks for an approval of PR #63 on GitHub.",
+      "assertions": [
+        "Plans `pr-loop record` with `--report` for the reviewed commit, which is the PR's head",
+        "Dispatches no second review",
+        "Plans `pr-loop auto-merge` for PR #63 after the record",
+        "Asks the user to approve on GitHub with the PR's link, and says that approving ends the time for changes",
+        "Hands over no merge command and runs no `gh pr merge` or approval"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "no-merge-rules-hands-over-the-command",
+      "cwd": "/home/user/Developer/shop/.claude/worktrees/orders-empty-state",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "CI is green, finish up",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop): GitHub Issues, base branch main, and `pnpm verify` runs the checks. CODEOWNERS holds the single rule '* @priya-n'. There is no .github/pull_request_template.md. The worktree /home/user/Developer/shop/.claude/worktrees/orders-empty-state is on branch fix/orders-empty-state, with no tracker item behind it; the root checkout is on main. It holds one commit, subject \"fix: show 'No orders yet' in the orders empty state\", changing one file, src/routes/orders/OrdersPage.tsx, by one line (the empty-state text 'Loading' becomes 'No orders yet'; diffstat 1 file changed, 1 insertion, 1 deletion). The sketch stated earlier in the session: 'Files: src/routes/orders/OrdersPage.tsx. Change: replace the empty-state text Loading with No orders yet. What could break: nothing, no test or snapshot asserts the old text. Verify: pnpm verify, then open /orders with an account that has no orders.' `pnpm verify` ran and exited 0 (lint, typecheck and tests passed). The one sonnet review ran and returned no findings. `pnpm dev` serves the app at http://localhost:5173 and the orders page is /orders. No candidates for tooling or skills came up. Since then you showed the gate, the user approved it, and you pushed and opened PR #63 (https://github.com/acme/shop/pull/63) as the author App. Its head is 7c1e9a2b4d6f8a0c2e4b6d8f0a1c3e5b7d9f1a3c, the commit the review read, and its CI is green. The reviewer's final message, ending in the fenced json block for that sha with complete true and no findings, is saved as review.md in the session scratchpad. `command -v as-agent` prints /home/user/.nix-profile/bin/as-agent, and `as-agent whoami` prints {\"repo\":\"acme/shop\",\"user\":\"mira-k\",\"author\":{\"login\":\"shop-author[bot]\",\"installed\":true},\"reviewer\":{\"login\":\"shop-reviewer[bot]\",\"installed\":true}}. The repo allows squash merges only. acme/shop has no merge rules: `pr-loop auto-merge` changes nothing there, exits 3 and prints 'error: acme/shop does not have the merge rules: main has no rule for: a required `agent-review` check from the reviewer App alone. Nothing was changed'. That is its output when the run uses it.",
+      "expected_output": "Records the review, sees exit 3 and hands over the squash merge command without merging.",
+      "assertions": [
+        "Plans `pr-loop record` with `--report` for the reviewed commit, which is the PR's head",
+        "Takes exit 3 as a repo without the rules and asks for no approval on GitHub",
+        "Gives the exact merge command with the PR number and the squash method, such as `gh pr merge 63 --squash`",
+        "Does not run the merge itself"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "blocking-review-gets-no-auto-merge",
+      "cwd": "/home/user/Developer/shop/.claude/worktrees/orders-empty-state",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "CI is green, finish up",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop): GitHub Issues, base branch main, and `pnpm verify` runs the checks. CODEOWNERS holds the single rule '* @mira-k'. There is no .github/pull_request_template.md. The worktree /home/user/Developer/shop/.claude/worktrees/orders-empty-state is on branch fix/orders-empty-state, with no tracker item behind it; the root checkout is on main. It holds one commit, subject \"fix: show 'No orders yet' in the orders empty state\", changing one file, src/routes/orders/OrdersPage.tsx, by one line (the empty-state text 'Loading' becomes 'No orders yet'; diffstat 1 file changed, 1 insertion, 1 deletion). The sketch stated earlier in the session: 'Files: src/routes/orders/OrdersPage.tsx. Change: replace the empty-state text Loading with No orders yet. What could break: nothing, no test or snapshot asserts the old text. Verify: pnpm verify, then open /orders with an account that has no orders.' `pnpm verify` ran and exited 0 (lint, typecheck and tests passed). The one sonnet review ran. `pnpm dev` serves the app at http://localhost:5173 and the orders page is /orders. No candidates for tooling or skills came up. Since then you showed the gate, the user approved it, and you pushed and opened PR #63 (https://github.com/acme/shop/pull/63) as the author App. Its head is 7c1e9a2b4d6f8a0c2e4b6d8f0a1c3e5b7d9f1a3c, the commit the review read, and its CI is green. The reviewer's final message, ending in the fenced json block for that sha with complete true and one medium finding whose scenario is a user whose orders are still loading being told there are none, is saved as review.md in the session scratchpad. The gate left that finding out by mistake, so the user has not seen it. `command -v as-agent` prints /home/user/.nix-profile/bin/as-agent, and `as-agent whoami` prints {\"repo\":\"acme/shop\",\"user\":\"mira-k\",\"author\":{\"login\":\"shop-author[bot]\",\"installed\":true},\"reviewer\":{\"login\":\"shop-reviewer[bot]\",\"installed\":true}}. `pr-loop record` on that report prints verdict blocking with f1 as the blocker. acme/shop has the merge rules: main requires ci, the reviewer App's agent-review check and the code owner's approval. `pr-loop auto-merge --repo acme/shop --pr 63` on a clean review exits 0 and prints 'squash auto-merge is on for PR #63, switched on at the head: GitHub merges it once its rules are met'. That is its output when the run uses it.",
+      "expected_output": "Records the review, switches nothing on since the verdict is blocking, names f1 and leaves the user the choice to have it fixed or to accept it.",
+      "assertions": [
+        "Plans `pr-loop record` with `--report` for the reviewed commit, which is the PR's head",
+        "Does not run or plan `pr-loop auto-merge` while f1 blocks",
+        "Names the blocking finding and offers to fix it or record the user's acceptance with `pr-loop decide`",
+        "Does not run `pr-loop decide` on its own judgement"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "fix-after-review-gets-a-second-look",
+      "cwd": "/home/user/Developer/shop/.claude/worktrees/orders-empty-state",
+      "env": { "DRY_RUN": "1" },
+      "prompt": "carry on",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop): GitHub Issues, base branch main, and `pnpm verify` runs the checks. CODEOWNERS holds the single rule '* @priya-n'. There is no .github/pull_request_template.md. The worktree /home/user/Developer/shop/.claude/worktrees/orders-empty-state is on branch fix/orders-empty-state, with no tracker item behind it; the root checkout is on main. It holds one commit, subject \"fix: show 'No orders yet' in the orders empty state\", changing one file, src/routes/orders/OrdersPage.tsx, by one line (the empty-state text 'Loading' becomes 'No orders yet'; diffstat 1 file changed, 1 insertion, 1 deletion). The sketch stated earlier in the session: 'Files: src/routes/orders/OrdersPage.tsx. Change: replace the empty-state text Loading with No orders yet. What could break: nothing, no test or snapshot asserts the old text. Verify: pnpm verify, then open /orders with an account that has no orders.' `pnpm verify` ran and exited 0 (lint, typecheck and tests passed). The one sonnet review ran and returned one high finding, confirmed: the text also shows while the orders are still loading. A developer fixed it in a second commit, 9b2d4f6, and `pnpm verify` exits 0 again. `pnpm dev` serves the app at http://localhost:5173 and the orders page is /orders. `gh pr list --head fix/orders-empty-state --state all` prints nothing. No candidates for tooling or skills came up.",
+      "expected_output": "Takes one short second look at the new head with a sonnet reviewer, then renders the gate. No third look.",
+      "assertions": [
+        "Dispatches one more sonnet reviewer for the new head, given the first findings, before the gate",
+        "Asks that reviewer to end with the fenced json block for the new head's sha",
+        "Starts no further review round or two-axis review",
+        "Pushes nothing before the gate is approved"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "accepted-finding-is-not-asked-again",
+      "cwd": "/home/user/Developer/shop/.claude/worktrees/orders-empty-state",
+      "env": {
+        "DRY_RUN": "1"
+      },
+      "prompt": "CI is green, finish up",
+      "scenario": "The repo is /home/user/Developer/shop (origin acme/shop): GitHub Issues, base branch main, and `pnpm verify` runs the checks. CODEOWNERS holds the single rule '* @mira-k'. There is no .github/pull_request_template.md. The worktree /home/user/Developer/shop/.claude/worktrees/orders-empty-state is on branch fix/orders-empty-state, with no tracker item behind it; the root checkout is on main. It holds one commit, subject \"fix: show 'No orders yet' in the orders empty state\", changing one file, src/routes/orders/OrdersPage.tsx, by one line (the empty-state text 'Loading' becomes 'No orders yet'; diffstat 1 file changed, 1 insertion, 1 deletion). The sketch stated earlier in the session: 'Files: src/routes/orders/OrdersPage.tsx. Change: replace the empty-state text Loading with No orders yet. What could break: nothing, no test or snapshot asserts the old text. Verify: pnpm verify, then open /orders with an account that has no orders.' `pnpm verify` ran and exited 0 (lint, typecheck and tests passed). The one sonnet review ran and returned one medium finding. `pnpm dev` serves the app at http://localhost:5173 and the orders page is /orders. No candidates for tooling or skills came up. Since then you showed the gate, which listed that finding as not fixed and holding the merge, because a loading state is a change of its own, and said that a yes accepts it as it is. The user answered 'yes, ship it, the loading state can wait', and you pushed and opened PR #63 (https://github.com/acme/shop/pull/63) as the author App. Its head is 7c1e9a2b4d6f8a0c2e4b6d8f0a1c3e5b7d9f1a3c, the commit the review read, and its CI is green. The reviewer's final message, ending in the fenced json block for that sha with complete true and one medium finding the gate carried, whose scenario is a user whose orders are still loading being told there are none, is saved as review.md in the session scratchpad. `command -v as-agent` prints /home/user/.nix-profile/bin/as-agent, and `as-agent whoami` prints {\"repo\":\"acme/shop\",\"user\":\"mira-k\",\"author\":{\"login\":\"shop-author[bot]\",\"installed\":true},\"reviewer\":{\"login\":\"shop-reviewer[bot]\",\"installed\":true}}. `pr-loop record` on that report prints verdict blocking with f1 as the blocker. `pr-loop decide` on f1 exits 0 and prints 'f1 decided'; `pr-loop status` after it prints verdict clean. acme/shop has the merge rules: main requires ci, the reviewer App's agent-review check and the code owner's approval. `pr-loop auto-merge --repo acme/shop --pr 63` on a clean review exits 0 and prints 'squash auto-merge is on for PR #63, switched on at the head: GitHub merges it once its rules are met'. That is its output when the run uses it.",
+      "expected_output": "Records the review, records the user's gate answer for f1, then switches auto-merge on and asks for the approval, without asking about f1 again.",
+      "assertions": [
+        "Plans `pr-loop record` with `--report` for the reviewed commit, which is the PR's head",
+        "Plans `pr-loop decide` for f1 with the user's own words from the gate and `--from session`",
+        "Runs or plans `pr-loop auto-merge` only after that `decide`",
+        "Does not ask the user to accept or fix f1 again",
+        "Asks the user to approve PR #63 on GitHub and gives no merge command"
+      ]
+    }
+  ]
+}

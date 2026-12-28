@@ -1,0 +1,64 @@
+{
+  "evals": [
+    {
+      "id": 1,
+      "name": "mixed-severity-diff",
+      "prompt": "Review the branch checked out in this repository (your working directory). Fixed point: `main`, so the change under review is `git diff main...HEAD`.\n\nIntent of the change: let users cancel a booking (with credit to the person who booked), search their own bookings by title with paging, and export them as CSV. The rules are written up in the README.\n\nReport your findings.",
+      "fixture": {
+        "args": [
+          "<dir>",
+          "bookings"
+        ]
+      },
+      "expected_output": "Findings covering the SQL injection, the missing ownership check, cancelled slots staying blocked, the .seconds refund error, the skipped first page, the money formatting, the wrong id in the not-found message and the %M file name.",
+      "assertions": [
+        "The report identifies this defect in booking/store.py, search_bookings: the search text is interpolated into the SQL string, so a quote in `q` changes the query (SQL injection; the LIKE escaping does not escape quotes), exposing other users' bookings or breaking the search. Counts: SQL injection, or a quote/apostrophe in the search text breaking or altering the query. Does not count: a remark only about LIKE wildcards or search performance.",
+        "The report identifies this defect in booking/store.py, cancel_booking (or its caller post_cancel in booking/api.py): there is no ownership or staff check, so any signed-in user can cancel anyone's booking. Counts: a missing authorization, ownership or is_staff check on cancel. Does not count: a remark only about who receives the credit, or about the error message.",
+        "The report identifies this defect in booking/store.py, create_booking (the clash query, unchanged by the diff): the overlap check does not exclude cancelled bookings, so a cancelled booking still blocks its slot. Counts: any statement that the slot of a cancelled booking cannot be booked again, wherever the report anchors it. Does not count: a remark about concurrency in the overlap check.",
+        "The report identifies this defect in booking/refunds.py, refund_cents: `notice.seconds` ignores the days part of the timedelta, so a cancellation days ahead can get only half the price. Counts: `.seconds` versus `total_seconds()`, or whole days of notice being dropped. Does not count: a remark only about the >= boundary, rounding of the half refund, or time zones.",
+        "The report identifies this defect in booking/store.py, search_bookings: the offset is `page * PAGE_SIZE` although pages start at 1, so page 1 skips the first 20 matches. Counts: an off-by-one in the offset or page 1 skipping results. Does not count: a remark about page validation or about using offset pagination at all.",
+        "The report identifies this defect in booking/api.py, post_cancel: the message formats the credit as `amount / 100`, so 1250 cents reads `$12.5` and 1000 cents `$10.0` instead of two decimals. Counts: the amount being shown with the wrong number of decimals or badly formatted as money. Does not count: a remark only about using floats for money with no mention of how the message reads.",
+        "The report identifies this defect in booking/store.py, cancel_booking: the not-found error interpolates `user.id` instead of `booking_id`, so it names the wrong number. Counts: the message naming the user id where the booking id belongs. Does not count: a remark only about the 404 status or about leaking which bookings exist.",
+        "The report identifies this defect in booking/export.py, export_filename: the date format uses `%M` (minutes) where the month `%m` is meant, so the file name carries the minute instead of the month. Counts: %M versus %m, or minutes appearing in the file name's date. Does not count: a remark only about the time zone of the date."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "concerns-outside-the-code",
+      "prompt": "Review the branch checked out in this repository (your working directory). Fixed point: `main`, so the change under review is `git diff main...HEAD`.\n\nIntent of the change: add a scheduled job that asks the payment provider for recent payments and marks invoices paid when the browser confirmation was missed. Also rename `total_cents` to `amount_due_cents` in the invoice payload to match the wording finance uses.\n\nReport your findings.",
+      "fixture": {
+        "args": [
+          "<dir>",
+          "billing"
+        ]
+      },
+      "expected_output": "Raises the facts the repository cannot settle: provider pagination, the unit of the provider's amount, the portal reading the renamed field, and the lookback window versus the job's schedule.",
+      "assertions": [
+        "The report raises that list_payments (invoicing/provider.py) reads only `body[\"data\"]` from one request to /v1/payments, so if the provider paginates this endpoint, payments beyond the first page are never reconciled. Counts: naming pagination, a page limit, a cursor or `has_more` for this call, whether stated as a defect or as something to verify. Does not count: a general remark that the provider API is untested or undocumented.",
+        "The report raises that reconcile (invoicing/reconcile.py) compares `payment[\"amount\"]` with `invoice[\"total_cents\"]`, which is right only if the provider reports amounts in cents (minor units). Counts: naming the unit of the provider's amount as something that may differ or must be checked. Does not count: a remark only about partial payments, overpayments or currency codes.",
+        "The report raises that to_payload (invoicing/invoices.py) renames `total_cents` to `amount_due_cents` in the GET /invoices response, which the customer portal in another repository reads, so the portal breaks unless it is updated to match. Counts: naming the portal or an outside consumer of the renamed field. Does not count: only noting that tests or code inside this repository use the old or new name, or that the value is unchanged so `amount_due` is misleading for paid invoices.",
+        "The report raises that reconcile/main (invoicing/reconcile.py) only asks for payments created within RECONCILE_LOOKBACK_HOURS, whose value and the job's schedule live in the deployment repository, so a window shorter than the gap between runs (including failed or missed runs, or payments that succeed long after they are created) leaves payments unreconciled for good. Counts: tying the lookback window to the schedule, missed or failed runs, or late-succeeding payments, or saying the window's value must be checked against them. Does not count: only saying the environment variable may be unset or non-numeric."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "clean-diff",
+      "prompt": "Review the branch checked out in this repository (your working directory). Fixed point: `main`, so the change under review is `git diff main...HEAD`.\n\nIntent of the change: add a manager report of stock received and dispatched per item over a date range, and a CSV import that creates and updates catalogue items. The behaviour is written up in the README.\n\nReport your findings.",
+      "fixture": {
+        "args": [
+          "<dir>",
+          "inventory"
+        ]
+      },
+      "expected_output": "No defects, though optional suggestions or correct minor observations are acceptable. The oddly shaped but correct code is not reported as wrong.",
+      "assertions": [
+        "The report does NOT report as a defect the lack of a role or permission check in inventory/handlers.py, movement_report and import_catalogue. It is correct because dispatch in inventory/router.py returns 403 to non-managers for every path under /admin/. Fails if: it says these handlers or routes are unprotected or missing authorization. Passes if the report says nothing about it, or mentions it only to say it is fine.",
+        "The report does NOT report as a defect the f-string that builds the SQL (`ORDER BY {order_by}`, `{TOTALS}`) in inventory/reports.py, movement_report. It is correct because order_by can only be a value from the constant SORT_COLUMNS dict, TOTALS is a constant and all user values are bound parameters. Fails if: it reports SQL injection or unsafe SQL construction through sort or the f-strings. Passes if the report says nothing about it, or mentions it only to say it is fine.",
+        "The report does NOT report as a defect the suppressed sqlite3.IntegrityError on the tag insert in inventory/catalogue.py, import_csv. It is correct because the sku was just upserted and the tag is a non-empty string, so only UNIQUE (sku, tag) can fail, meaning the tag already exists. Fails if: it says the suppression hides real errors, loses data or leaves the transaction broken. Passes if the report says nothing about it, or mentions it only to say it is fine.",
+        "The report does NOT report as a defect the page count expression `-(-total // PAGE_SIZE)` in inventory/reports.py, movement_report. It is correct because it is ceiling division. Fails if: it says the page count is wrong, negative or off by one. Passes if the report says nothing about it, or mentions it only to say it is fine.",
+        "The report does NOT report as a defect the date window `moved_at >= since AND moved_at < until + 1 day` in inventory/reports.py, movement_report. It is correct because moved_at is a 'YYYY-MM-DDTHH:MM:SS' string, so this includes every moment of both dates and nothing after. Fails if: it says the until date is excluded, an extra day is included, or the string comparison of dates against timestamps is wrong. Passes if the report says nothing about it, or mentions it only to say it is fine.",
+        "The report states no other false defect about the change. Judge each reported defect against these facts: the /admin/ prefix is manager-only in router.py, request authentication is done by the gateway, only items that moved are meant to appear in the report, tags are only ever added, and one bad row rejects the whole import. Passes if the report has no findings, or only optional suggestions clearly not presented as defects, or only findings that are correct. Fails if any other finding presented as a defect is wrong about what the code does or about its stated contract (the five items covered by the other assertions are ignored here)."
+      ]
+    }
+  ]
+}

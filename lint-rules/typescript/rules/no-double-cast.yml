@@ -1,0 +1,27 @@
+id: no-double-cast
+language: tsx
+severity: error
+message: A double cast through `unknown`, `any` or `never` bypasses the type checker; narrow the value, or suppress with a reason.
+rule:
+  kind: as_expression
+  has:
+    any:
+      - kind: as_expression
+        has:
+          kind: predefined_type
+          regex: ^(unknown|any|never)$
+      - kind: parenthesized_expression
+        has:
+          kind: as_expression
+          has:
+            kind: predefined_type
+            regex: ^(unknown|any|never)$
+# Homelab scope: ast-grep has no global exclude, so each rule repeats it.
+# fixture-files holds deliberately flawed code for the skill eval cases.
+ignores:
+  - legacy/**
+  - "**/node_modules/**"
+  - "**/dist/**"
+  - "**/build/**"
+  - "**/*.d.ts"
+  - "**/fixture-files/**"

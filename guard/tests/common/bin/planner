@@ -1,0 +1,9 @@
+#!/bin/sh
+# The planner the guard's tests find first on PATH, so none reaches the live one. A test scripts it
+# with `$HOME/planner.sh`; checked in, because a script written while tests fork can fail to exec.
+if [ -f "$HOME/planner.sh" ]; then
+  # shellcheck source=/dev/null
+  . "$HOME/planner.sh"
+else
+  echo '{"schema":"local-gate.v1","plans":[]}'
+fi

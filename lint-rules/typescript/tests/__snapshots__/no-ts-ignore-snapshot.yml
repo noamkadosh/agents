@@ -1,0 +1,14 @@
+id: no-ts-ignore
+snapshots:
+  "// @ts-ignore\nconst a: number = 'x'":
+    labels:
+    - source: // @ts-ignore
+      style: primary
+      start: 0
+      end: 13
+  "// @ts-ignore -- reason\nconst a: number = 'x'":
+    labels:
+    - source: // @ts-ignore -- reason
+      style: primary
+      start: 0
+      end: 23

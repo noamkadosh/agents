@@ -1,0 +1,17 @@
+id: no-non-null-assertion
+language: tsx
+severity: error
+message: A non-null assertion `x!` silences the type checker without proving anything; narrow with a check, an early return, or a thrown error.
+rule:
+  kind: non_null_expression
+  # tree-sitter-tsx also yields this kind for a generic tagged template like sql<T>`...`; a real assertion ends in `!`.
+  regex: "!$"
+# Homelab scope: ast-grep has no global exclude, so each rule repeats it.
+# fixture-files holds deliberately flawed code for the skill eval cases.
+ignores:
+  - legacy/**
+  - "**/node_modules/**"
+  - "**/dist/**"
+  - "**/build/**"
+  - "**/*.d.ts"
+  - "**/fixture-files/**"

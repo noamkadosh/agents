@@ -1,0 +1,13 @@
+#!/bin/sh
+# Stands in for `gh api [--paginate --slurp] <path>`, answering from files in $GH_FIXTURES.
+set -eu
+printf '%s\n' "$*" >>"$GH_FIXTURES/calls"
+for path; do :; done
+name=$(printf '%s' "${path#repos/noamkadosh/homelab/}" | sed 's/[?].*//; s#/#_#g')
+page=$(printf '%s' "$path" | sed -n 's/.*[?&]page=\([0-9]*\).*/\1/p')
+file="$GH_FIXTURES/$name${page:+.$page}.json"
+if [ ! -f "$file" ]; then
+    echo "gh: Not Found (HTTP 404): $path" >&2
+    exit 1
+fi
+cat "$file"

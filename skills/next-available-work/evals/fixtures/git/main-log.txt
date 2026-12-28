@@ -1,0 +1,9 @@
+63547415 Merge pull request #62 from acme/feat/131-cart-menu-notes
+479b353d feat(#131): CartMenu (rename, duplicate, share) and CartNotes
+00bd7ad7 feat(#117): archive out-of-season products (#60)
+da147f2a docs: explain how to run the shop with sample data (#65)
+51dee792 Merge pull request #64 from acme/feat/108-postcode-lookup
+9bd75c20 fix(#108): keep the typed address when the lookup fails
+d5ea2ad2 feat(#108): fill the address from a postcode
+69a34a50 feat(#119): reorder product photos by dragging (#59)
+bd27210c feat(#112): show delivery estimates at checkout (#56)

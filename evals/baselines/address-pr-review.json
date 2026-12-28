@@ -1,0 +1,204 @@
+{
+  "runs": 3,
+  "skipped": {
+    "error": 0,
+    "peeked": 0
+  },
+  "passRate": {
+    "mean": 0.9166666666666666,
+    "min": 0.8645833333333334,
+    "max": 0.9583333333333334
+  },
+  "medianCost": 6.480427699999999,
+  "medianTurns": 213,
+  "minCost": 6.2997046999999995,
+  "minTurns": 208,
+  "models": {
+    "run": "sonnet",
+    "grader": "opus"
+  },
+  "commit": "e2ca8a14d061fc6900bc4f682525c43c7c74eb05",
+  "casesHash": "c348caecb695f7486b4d4c118ed6beafb88bb950800813151127887a6cd65501",
+  "cases": {
+    "0": {
+      "runs": 3,
+      "passRate": {
+        "mean": 0.7777777777777777,
+        "min": 0.6666666666666666,
+        "max": 1
+      },
+      "medianCost": 0.7355035999999999,
+      "medianTurns": 15
+    },
+    "1": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.2121904,
+      "medianTurns": 7
+    },
+    "2": {
+      "runs": 3,
+      "passRate": {
+        "mean": 0.7916666666666666,
+        "min": 0.375,
+        "max": 1
+      },
+      "medianCost": 0.7464951000000001,
+      "medianTurns": 19
+    },
+    "3": {
+      "runs": 3,
+      "passRate": {
+        "mean": 0.888888888888889,
+        "min": 0.8333333333333334,
+        "max": 1
+      },
+      "medianCost": 0.8209911999999999,
+      "medianTurns": 16
+    },
+    "4": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.17437,
+      "medianTurns": 7
+    },
+    "5": {
+      "runs": 3,
+      "passRate": {
+        "mean": 0.9444444444444445,
+        "min": 0.8333333333333334,
+        "max": 1
+      },
+      "medianCost": 0.8030912,
+      "medianTurns": 17
+    },
+    "6": {
+      "runs": 3,
+      "passRate": {
+        "mean": 0.8333333333333334,
+        "min": 0.8333333333333334,
+        "max": 0.8333333333333334
+      },
+      "medianCost": 0.28401220000000005,
+      "medianTurns": 16
+    },
+    "7": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.33987520000000004,
+      "medianTurns": 17
+    },
+    "8": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.28915650000000004,
+      "medianTurns": 14
+    },
+    "9": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.27368860000000006,
+      "medianTurns": 12
+    },
+    "10": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.3056785000000001,
+      "medianTurns": 16
+    },
+    "11": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.3159574,
+      "medianTurns": 16
+    },
+    "12": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.28941449999999996,
+      "medianTurns": 14
+    },
+    "13": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.2072699,
+      "medianTurns": 8
+    },
+    "14": {
+      "runs": 3,
+      "passRate": {
+        "mean": 0.7777777777777777,
+        "min": 0.6666666666666666,
+        "max": 1
+      },
+      "medianCost": 0.1668682,
+      "medianTurns": 7
+    },
+    "15": {
+      "runs": 3,
+      "passRate": {
+        "mean": 0.5,
+        "min": 0.5,
+        "max": 0.5
+      },
+      "medianCost": 0.1509768,
+      "medianTurns": 4
+    },
+    "16": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.1468498,
+      "medianTurns": 5
+    },
+    "17": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.1328904,
+      "medianTurns": 4
+    }
+  }
+}

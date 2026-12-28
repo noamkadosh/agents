@@ -1,0 +1,14 @@
+id: pin-exactly
+valid:
+  - '{"dependencies": {"a": "1.2.3", "b": "1.0.0-rc.1", "c": "file:../c", "d": "workspace:*", "e": "npm:a@1.2.3"}}'
+  - '{"devDependencies": {"a": "10.0.1"}, "scripts": {"build": "tsc"}, "engines": {"node": ">=20"}}'
+invalid:
+  - '{"dependencies": {"a": "^1.2.3"}}'
+  - '{"devDependencies": {"a": "~1.2.3"}}'
+  - '{"peerDependencies": {"a": ">=1 <2"}}'
+  - '{"optionalDependencies": {"a": "*"}}'
+  - '{"dependencies": {"a": "1.x"}}'
+  - '{"dependencies": {"a": "latest"}}'
+  - '{"dependencies": {"a": "1.2"}}'
+  - '{"dependencies": {"b": "npm:b@^1.0.0"}}'
+  - '{"dependencies": {"b": "npm:b@latest"}}'

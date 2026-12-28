@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# The merge gate: CI runs `bin/check <job>`.
+# Usage: bin/check [job...]   (none: every job, and on success the green stamp is written)
+# Exit code is the verdict.
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+# @JOBS@
+
+# The tree as git would commit it, through a throwaway index. agent-guard's subagent-stop gate
+# computes the same hash and compares it with the stamp, so keep the recipe as it is.
+tree_hash() {
+  local dir idx rc
+  dir=$(mktemp -d) || return
+  idx=$dir/index
+  {
+    if git rev-parse -q --verify HEAD >/dev/null; then GIT_INDEX_FILE=$idx git read-tree HEAD; fi &&
+      GIT_INDEX_FILE=$idx git add -A >/dev/null &&
+      GIT_INDEX_FILE=$idx git write-tree
+  }
+  rc=$?
+  rm -rf "$dir"
+  return "$rc"
+}
+
+full=false
+if [ "$#" -eq 0 ]; then
+  full=true
+  before=$(tree_hash)
+  # shellcheck disable=SC2086,SC2154 # one word per job; the @JOBS@ block sets jobs
+  set -- $jobs
+else
+  for job in "$@"; do
+    if ! declare -F "job_$job" >/dev/null; then
+      echo "bin/check: unknown job '$job'; valid jobs: $jobs" >&2
+      exit 2
+    fi
+  done
+fi
+
+job=
+trap 'echo "bin/check: job $job failed" >&2' ERR
+for job in "$@"; do
+  echo "==> bin/check $job" >&2
+  ("job_$job")
+done
+
+# Stamp only a tree that did not change while the jobs ran.
+if "$full"; then
+  if [ "$(tree_hash)" != "$before" ]; then
+    echo "bin/check: the tree changed during the run; no stamp written" >&2
+    exit 1
+  fi
+  printf '%s\n' "$before" >"$(git rev-parse --absolute-git-dir)/check-green"
+  echo "bin/check: green; stamp written" >&2
+fi

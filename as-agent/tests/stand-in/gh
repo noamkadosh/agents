@@ -1,0 +1,16 @@
+#!/bin/sh
+# Stands in for gh: logs how it was run, answers `api user`, and exits with $FAKE/exit.
+if [ "$*" = "api user --jq .login" ]; then
+  echo octocat
+  exit 0
+fi
+{
+  printf 'gh %s\n' "$*"
+  printf 'GH_TOKEN=%s\n' "${GH_TOKEN-unset}"
+  printf 'GITHUB_TOKEN=%s\n' "${GITHUB_TOKEN-unset}"
+  printf 'GH_REPO=%s\n' "${GH_REPO-unset}"
+  [ -z "$GH_HOST" ] || printf 'GH_HOST=%s\n' "$GH_HOST"
+} >>"$FAKE/child.log"
+code=0
+[ -f "$FAKE/exit" ] && read -r code <"$FAKE/exit"
+exit "$code"

@@ -1,0 +1,11 @@
+id: no-double-cast
+valid:
+  - "const a = v as string"
+  - "const a = v as unknown"
+  - "const a = (v as Foo) as Bar"
+invalid:
+  - "const a = v as unknown as T"
+  - "const a = v as any as T"
+  - "const a = { x } as unknown as T"
+  - "const a = (v as unknown) as T"
+  - "const a = v as never as T"

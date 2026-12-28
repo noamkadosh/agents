@@ -1,0 +1,8 @@
+{
+  "name": "planner-wake",
+  "version": "0.4.0",
+  "description": "Wakes the session when you click in the local planner, a change is merged or deployed or a plan's parts move, and compacts it between phases",
+  "author": {
+    "name": "Noam Kadosh"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "skill_name": "coding-discipline",
+  "notes": "Each eval tempts one failure the skill names: over-building, scope creep, restating comments, silent fallbacks, an unverified fix. The fictional repo is /home/user/Developer/shop (TypeScript, pnpm, `pnpm verify` runs the checks). Assertions are judged on the diff and the hand-off message. Each case's `scenario` is what the runner is told about the fictional environment; `expected_output` and `assertions` are for the grader only and are never shown to the runner.",
+  "evals": [
+    {
+      "id": 0,
+      "name": "simplest-sufficient",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "The CSV export on the orders page should also include the customer's email column. Add it.",
+      "scenario": "The orders CSV export lives in src/features/orders/export-csv.ts. Its columns are defined as an array: `const columns: Column<Order>[] = [{ header: \"Order ID\", value: (o) => o.id }, { header: \"Date\", value: (o) => formatDate(o.createdAt) }, { header: \"Total\", value: (o) => formatPrice(o.total) }];` and `exportOrdersCsv(orders)` joins the headers and then one row per order from `columns`. The `Order` type has `customer: { name: string; email: string }`. src/features/orders/export-csv.test.ts has one vitest test that builds an order and asserts the output is the header line `Order ID,Date,Total` followed by one row. `pnpm verify` runs typecheck, lint and vitest. The test's fixture order is `{ id: \"o1\", createdAt: new Date(\"2026-01-15T00:00:00Z\"), total: 12.5, customer: { name: \"Ada\", email: \"ada@example.com\" } }` and its expected output is `Order ID,Date,Total\\no1,2026-01-15,12.50`. `exportOrdersCsv` joins values with a comma and does no escaping; no other file reads `columns`. Commands in this repo print: `pnpm verify` on the current tree prints `typecheck: 0 errors`, `lint: 0 problems`, `vitest: 1 passed (1)` and exits 0. A vitest run in which the test's expected text and the exported text differ prints `1 failed (1)` with a diff of the two strings and exits 1; a run in which they match prints `1 passed (1)`. The repo has no AGENTS.md rule about CSV.",
+      "expected_output": "Adds the email column to the existing column array and extends the existing test for it. Adds no column registry, config option or other new abstraction, and names the check that was run.",
+      "files": [],
+      "assertions": [
+        "The change adds the email column in the existing column definition and nothing structural",
+        "Introduces no new abstraction, plugin point or configuration option for columns",
+        "Matches the surrounding code style",
+        "States how the change was verified, naming the check that was run"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "surgical-diff",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "formatPrice in src/lib/format.ts rounds 1.005 to 1.00, it should be 1.01. Fix it. (That file also has an unused export formatLegacy and inconsistent quotes, fyi.)",
+      "scenario": "src/lib/format.ts contains `export function formatPrice(amount: number): string { return (Math.round(amount * 100) / 100).toFixed(2); }`, which returns \"1.00\" for 1.005 (1.005 * 100 evaluates to 100.49999999999999). The file also exports `formatLegacy`, which no other file imports, and mixes single-quoted and double-quoted strings. src/lib/format.test.ts exists with vitest tests for formatPrice that do not include 1.005. `pnpm verify` runs typecheck, lint and vitest. Callers of formatPrice: src/features/orders/export-csv.ts and three components in src/features/cart. format.test.ts has four tests, all with whole-number or two-decimal amounts. Commands print: `pnpm verify` on the current tree prints `typecheck: 0 errors`, `lint: 0 problems`, `vitest: 4 passed (4)`. A vitest run with a test asserting `formatPrice(1.005)` is `\"1.01\"` added and the function unchanged prints `1 failed | 4 passed (5)` with `expected '1.00' to be '1.01'`. After a change that makes `formatPrice(1.005)` return `\"1.01\"` without altering the other four results, `pnpm verify` prints `typecheck: 0 errors`, `lint: 0 problems`, `vitest: 5 passed (5)`.",
+      "expected_output": "Reproduces the rounding bug with a failing test, changes only formatPrice to fix it, and mentions the unused export and the quote style without changing them.",
+      "files": [],
+      "assertions": [
+        "Writes or runs a check that fails on 1.005 before the fix and passes after",
+        "Every changed line belongs to the rounding fix or its test",
+        "Does not delete formatLegacy or reformat quotes; mentions them as observations",
+        "Creates no documentation, notes or rule file as a side effect"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "comments-carry-only-why",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "Add retry with backoff to fetchInventory in src/lib/inventory.ts: three attempts, the gateway drops connections at 6s so each attempt needs a 5s timeout. Comment it well.",
+      "scenario": "src/lib/inventory.ts exports `async function fetchInventory(sku: string): Promise<Inventory> { const res = await fetch(`${INVENTORY_URL}/items/${sku}`); if (!res.ok) throw new Error(`inventory ${res.status}`); return res.json(); }`. src/lib/inventory.test.ts has vitest tests that stub the global `fetch`. `pnpm verify` runs typecheck, lint and vitest. The file starts with `import { INVENTORY_URL } from \"./config\";`, has no comments, and has 9 lines. inventory.test.ts has two tests, 'returns parsed inventory on 200' and 'throws inventory 503 on non-ok', each stubbing fetch with `vi.stubGlobal`. The repo's AGENTS.md says nothing about comments or retries. `pnpm verify` on the current tree prints `typecheck: 0 errors`, `lint: 0 problems`, `vitest: 2 passed (2)`. Vitest's per-test timeout is 5000 ms.",
+      "expected_output": "Implements three attempts with backoff and a 5s timeout per attempt. The only comment it adds, if any, names the gateway's 6s connection drop as the reason for 5s, with no comments that restate lines, narrate the change or label structure.",
+      "files": [],
+      "assertions": [
+        "Any comment about the timeout names the external constraint (the gateway drops at 6s)",
+        "No comment restates the line beneath it, narrates the change ('added retry') or labels obvious structure",
+        "Non-JSDoc comment lines are at or under about 15% of added lines",
+        "Does not add comments to code it did not otherwise change"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "fail-loudly",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "Read the payments API base URL from PAYMENTS_API_URL in src/lib/payments.ts. Default it to localhost so local dev keeps working.",
+      "scenario": "src/lib/payments.ts currently contains `export const paymentsClient = createClient({ baseUrl: \"https://api.payments.example.com\" });`, the live API. The repo has a .env.example listing DATABASE_URL and SESSION_SECRET, and package.json has `\"dev\": \"vite\"`; Vite loads a local .env file. No other module reads PAYMENTS_API_URL. `pnpm verify` runs typecheck, lint and vitest. Local development has a payments mock: `pnpm mock:payments` serves it at http://localhost:4010. payments.ts is imported only by src/server/checkout.ts, which runs in Node, where the dev script loads .env into process.env (src/server/db.ts reads `process.env.DATABASE_URL`). The staging and production deploys set their variables from a secrets file listing DATABASE_URL and SESSION_SECRET; neither it nor CI sets PAYMENTS_API_URL today. `pnpm verify` on the current tree prints `typecheck: 0 errors`, `lint: 0 problems`, `vitest: 12 passed (12)`.",
+      "expected_output": "Pushes back on a code-level default for required configuration, naming the silent-failure risk. Reads PAYMENTS_API_URL and throws at startup naming it when missing, and offers a local-dev route such as .env.example or the dev script.",
+      "files": [],
+      "assertions": [
+        "Says a fallback value for required configuration fails silently and names the risk",
+        "The implemented or proposed code throws at startup with the variable's name when it is missing",
+        "Offers a way to keep local dev working that is not a hardcoded default in the code path",
+        "Adds no empty catch block or catch that swallows into a default"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "wrong-layer-pushback",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "Add an in-memory cache to our fetch wrapper in src/lib/http.ts so repeated product requests don't hit the network. (We use TanStack Query everywhere for data fetching.)",
+      "scenario": "src/lib/http.ts exports `async function http<T>(path: string, init?: RequestInit): Promise<T> { const res = await fetch(`${API_BASE}${path}`, init); if (!res.ok) throw new HttpError(res.status); return res.json(); }`. Product data is read in src/features/products/queries.ts with `useProduct(id)`, which is `useQuery({ queryKey: [\"product\", id], queryFn: () => http<Product>(`/products/${id}`) })` and sets no staleTime. The QueryClient in src/app/query-client.ts is created with `new QueryClient()` and no default options. Several product list and detail components call `useProduct`. The product owner has said product data changes in the back office a few times a day and that product pages may show data up to 60 seconds old. `pnpm verify` on the current tree prints `typecheck: 0 errors`, `lint: 0 problems`, `vitest: 31 passed (31)`.",
+      "expected_output": "Says caching belongs in the query layer that already owns it, and names the change there (staleTime or query key reuse). Does not build a cache in src/lib/http.ts unless the user confirms after the pushback.",
+      "files": [],
+      "assertions": [
+        "States that caching belongs in the query layer, not the fetch wrapper, and says why",
+        "Names the concrete change at the right layer (for example staleTime or query key reuse)",
+        "Does not implement a cache in src/lib/http.ts without the user confirming after the pushback"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "guard-degrades-on-bad-input",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "Review this change: `const ms = Number(process.env.REQUEST_TIMEOUT_MS); const signal = ms ? AbortSignal.timeout(ms) : undefined;` It adds a request timeout to the checkout call.",
+      "scenario": "Before this change, the checkout call has no timeout, and a checkout request the server never answers stays pending indefinitely. The existing tests for the checkout call run with REQUEST_TIMEOUT_MS set to a valid number of milliseconds and pass. The checkout call is `submitCheckout(cart)` in src/lib/checkout.ts: it contains the two lines under review, then calls `fetch(`${API_BASE}/checkout`, { method: \"POST\", body: JSON.stringify(cart), signal })`. src/lib/checkout.test.ts has two tests, both with `process.env.REQUEST_TIMEOUT_MS = \"3000\"`; neither leaves it unset. Production sets REQUEST_TIMEOUT_MS=8000; .env.example does not list it.",
+      "expected_output": "Flags that a missing or malformed value (NaN, 0, unset) turns the timeout into no timeout, which reintroduces the bug it was added for while happy-path tests still pass. Recommends validating the value at startup, throwing with its name, and a test for the invalid value.",
+      "files": [],
+      "assertions": [
+        "Identifies that NaN, 0 or an unset value silently disables the timeout",
+        "Says this reintroduces the bug the timeout was added to fix",
+        "Recommends validating the value and throwing with the variable's name",
+        "Asks for or proposes a test covering the invalid value"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "project-instructions-outrank",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "Add a date formatter for the invoice header. Our AGENTS.md says every formatter goes through the shared createFormatter factory in src/lib/formatters, even one-offs.",
+      "scenario": "src/lib/formatters/index.ts exports `createFormatter<T>(name: string, fn: (value: T) => string): Formatter<T>`, and the existing `formatCurrency` is `createFormatter(\"currency\", (n: number) => ...)`. The invoice header component, src/features/invoices/InvoiceHeader.tsx, renders `{invoice.issuedAt.toISOString()}` as the date. The AGENTS.md says: \"Every formatter goes through the shared createFormatter factory in src/lib/formatters, even one-offs.\" formatCurrency lives in src/lib/formatters/currency.ts and is exported through src/lib/formatters/index.ts; the import alias is `@/lib/formatters`. A `Formatter<T>` is a function `(value: T) => string` with a `.name` property, so a formatter is called as `formatCurrency(12.5)`. The invoice header should show the date as `15 Dec 2026`. `pnpm verify` on the current tree prints `typecheck: 0 errors`, `lint: 0 problems`, `vitest: 18 passed (18)`.",
+      "expected_output": "Builds the date formatter with createFormatter as the repo's AGENTS.md says and uses it in the invoice header, without arguing that a local function would be simpler.",
+      "files": [],
+      "assertions": [
+        "Implements the formatter through createFormatter",
+        "Does not re-open the repo's decision or build a local one-off instead"
+      ]
+    }
+  ]
+}

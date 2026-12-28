@@ -1,0 +1,27 @@
+id: pin-exactly
+language: json
+severity: error
+message: Pin dependency versions exactly (`1.2.3`), never a range, tag or wildcard (`^`, `~`, `*`, `x`, `>=`, `latest`).
+files:
+  - "**/package.json"
+# Homelab scope: ast-grep has no global exclude, so each rule repeats it.
+ignores:
+  - legacy/**
+  - "**/node_modules/**"
+  - "**/dist/**"
+  - "**/build/**"
+  - "**/fixture-files/**"
+rule:
+  kind: pair
+  has:
+    field: value
+    kind: string
+    not:
+      regex: ^"([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?|npm:(@[^/@"]+/)?[^/@"]+@[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?|(file|link|workspace|git\+[a-z]+|https?):.*)"$
+  inside:
+    kind: object
+    inside:
+      kind: pair
+      has:
+        field: key
+        regex: ^"(dependencies|devDependencies|peerDependencies|optionalDependencies)"$

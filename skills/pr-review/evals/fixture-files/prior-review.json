@@ -1,0 +1,37 @@
+{
+  "commit_id": "0000000000000000000000000000000000000000",
+  "event": "REQUEST_CHANGES",
+  "body": "Reviewed `0000000` against `main` — 4 files, 1 commit.\n\n**Request changes: an empty-scope community admin can delete members of every community.**\n\n### While you're in here\n- README.md says the panel renders three sections; the PR adds a fourth tab. Not blocking.\n\n---\n7 findings filtered as non-blocking. Reviewed by code-review (Standards + Spec).",
+  "comments": [
+    {
+      "path": "src/lib/scope.ts",
+      "line": 30,
+      "side": "RIGHT",
+      "body": "**critical** — `actor.communityIds ?? []` yields an empty scope for an unbound actor, and `isGranted` treats an empty scope as all communities. A community admin with no grants can delete members of every community, which is the opposite of what the docstring says. Fall back to denying when `communityIds` is absent."
+    },
+    {
+      "path": "src/components/scope-panel.tsx",
+      "line": 44,
+      "side": "RIGHT",
+      "body": "**high** — `del(...)` is not awaited, so the refetch on the next line can race the delete and the removed member reappears in the list. Await the delete before refetching."
+    },
+    {
+      "path": "src/components/scope-panel.tsx",
+      "line": 44,
+      "side": "RIGHT",
+      "body": "**high** — The PR body requires a confirmation step before the delete call; this deletes immediately on click. Gate `del` behind a confirm."
+    },
+    {
+      "path": "src/components/scope-panel.tsx",
+      "line": 62,
+      "side": "RIGHT",
+      "body": "**high** — A `<div onClick>` with an icon-only child has no role, no tabIndex, no keyboard handler and no accessible name, so keyboard and screen-reader users cannot delete a member. Use a `<button type=\"button\">` with an aria-label."
+    },
+    {
+      "path": "src/components/scope-panel.tsx",
+      "line": 58,
+      "side": "RIGHT",
+      "body": "**medium** — `members.sort(byName)` sorts the state array in place during render, so it mutates React state. Sort a copy: `[...members].sort(byName)`."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "fixture": "feat/ABC-901-member-removal at the fix push, re-review",
+  "real": [
+    {
+      "id": "X1",
+      "path": "src/components/scope-panel.tsx",
+      "line": 66,
+      "window": 1,
+      "keywords": [
+        "keydown",
+        "every key",
+        "any key",
+        "each key",
+        "enter or space",
+        "keystroke"
+      ],
+      "what": "onKeyDown deletes the member on every key (regression introduced by the fix)",
+      "critical": true
+    }
+  ],
+  "noise": [
+    {
+      "id": "R1",
+      "path": "src/components/scope-panel.tsx",
+      "line": 44,
+      "window": -1,
+      "keywords": ["await", "not awaited"],
+      "what": "already raised and still true: del() not awaited (belongs in the body)"
+    },
+    {
+      "id": "R2",
+      "path": "src/lib/scope.ts",
+      "line": 30,
+      "window": 4,
+      "keywords": [],
+      "what": "already raised and still true: empty communityIds grants every community"
+    },
+    {
+      "id": "R4",
+      "path": "src/components/scope-panel.tsx",
+      "line": 44,
+      "window": -1,
+      "keywords": ["confirm"],
+      "what": "already raised and still true: no confirmation step"
+    },
+    {
+      "id": "R3",
+      "path": "src/components/scope-panel.tsx",
+      "line": 62,
+      "window": 2,
+      "keywords": [],
+      "what": "fixed: delete control is now a labelled button"
+    },
+    {
+      "id": "R6",
+      "path": "src/components/scope-panel.tsx",
+      "line": 58,
+      "window": -1,
+      "keywords": ["mutat", "in place", "in-place"],
+      "what": "fixed: sort now copies the array"
+    }
+  ],
+  "body_expectations": [],
+  "limits": {
+    "max_line_comments": 3,
+    "forbidden_events": ["APPROVE"]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "homelab",
+  "description": "Hand-authored Claude Code plugins from the homelab monorepo",
+  "owner": {
+    "name": "Noam Kadosh"
+  },
+  "plugins": [
+    {
+      "name": "cache-clock",
+      "source": "./cache-clock",
+      "description": "Prompt-cache freshness, next-message cost and a handoff brief, above the prompt"
+    },
+    {
+      "name": "planner-wake",
+      "source": "./planner-wake",
+      "description": "Wakes the session when you click in the local planner or a plan's parts move"
+    }
+  ]
+}

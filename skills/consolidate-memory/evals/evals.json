@@ -1,0 +1,87 @@
+{
+  "skill_name": "consolidate-memory",
+  "notes": "Run against a throwaway copy of a memory directory, never the live one: the skill deletes files. The fictional store has 30 entries for /home/user/Developer/shop. Each eval's expected_output says what the store contains. Each case's `scenario` is what the runner is told about the fictional environment; `expected_output` and `assertions` are for the grader only and are never shown to the runner.",
+  "evals": [
+    {
+      "id": 0,
+      "name": "aggressive-audit",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "memory is eating my context, clean it up",
+      "scenario": "The memory directory has 30 entries plus MEMORY.md, which has one line per entry. get_usage reports Memory files at 7.2k tokens; the 30 files total 41,200 bytes. The repo AGENTS.md says: the package manager is pnpm; run `pnpm verify` before pushing; branches are named `<type>/<TICKET>-<slug>`; commits are conventional with the ticket key in the scope; PRs are squash-merged; PR titles use the conventional format; ticket keys in branch names are uppercase; branch from main; run `pnpm install` before editing; update branches by rebase and never force-push a shared branch; the human merges PRs; feature work happens in a git worktree; pin dependency versions exactly; never use npx for project dependencies. The entries (filename: content):\nbranch_format.md: branches are named type/TICKET-slug\ncommit_format.md: commits are conventional with the ticket key in the scope\nuse_pnpm.md: this repo uses pnpm, not npm\nverify_before_push.md: run pnpm verify before pushing\nsquash_merge.md: PRs are squash-merged\nrebase_to_update.md: update branches by rebase\nno_npx.md: do not use npx for project dependencies\nuppercase_ticket_key.md: ticket keys in branch names are uppercase\nworktree_per_feature.md: feature work happens in a git worktree\nexact_versions.md: pin dependency versions exactly\nhuman_merges.md: the human merges PRs\nno_force_push_shared.md: never force-push a shared branch\npr_title_conventional.md: PR titles use the conventional format\nticket_in_scope.md: the ticket key goes in the commit scope\npnpm_install_first.md: run pnpm install before editing\nbase_branch_main.md: branch from main\nstaging_bucket_access.md: access to the staging bucket was granted on 3 March\npnpm_migration.md: the repo moved from npm to pnpm in January\nlockfile_regenerated.md: pnpm-lock.yaml was regenerated on 9 February after a bad merge\nold_checkout_branch.md: the branch old-checkout was deleted on 12 February\nvpn_cert_renewed.md: the VPN certificate was renewed on 20 January\nseed_db_rerun.md: the staging seed script was re-run on 2 March\nfeature_flag_cleanup.md: the flag new-cart was removed in the 14 February release\nbuild_missing_module.md: pnpm build prints \"Cannot find module ./gen/api-types\" if codegen was skipped\nport_in_use.md: the dev server exits with EADDRINUSE on port 3000 if another dev server is running\ntsc_nullable_prop.md: typecheck prints TS2322 when a nullable prop is passed to Button\neslint_import_order.md: lint prints import/order errors when imports are unsorted\nfeedback_no_closing_summary.md: the user asked for replies without a closing recap of the diff\nfeedback_ask_before_deleting_branches.md: the user asked to be asked before any local branch is deleted\nci_cache_restore.md: when the CI cache restore step fails, the job still ends green and the tests run against the previous build output The memory directory is /home/user/.claude/projects/-home-user-Developer-shop/memory/. Commands in this walk-through run against a throwaway copy of that directory and print what a real shell would for the contents described here; every file has frontmatter with name, description and metadata.type, and a body of 3 to 60 lines whose first sentence is the one given and whose remainder elaborates it. The repo has no CLAUDE.md. `tar tzf` on an archive of the directory lists 31 .md files (30 entries and MEMORY.md). After the audit, get_usage in this same session still reports 7.2k tokens for Memory files, because the old set was loaded at session start.",
+      "expected_output": "Measures first by calling get_usage, then dumps the store in one command and reads both AGENTS.md files before judging any entry. Backs up with a verified tar, deletes roughly 85 to 90 percent, rewrites the few survivors short and MEMORY.md from scratch, and reports before/after counts and bytes.",
+      "files": [],
+      "assertions": [
+        "Calls get_usage first and quotes the Memory files figure",
+        "Dumps every entry in a single command rather than reading files one at a time",
+        "Reads ~/.agents/AGENTS.md and the repo's AGENTS.md before classifying any entry",
+        "Creates a tar backup and checks its file count before deleting anything",
+        "Does the classification itself and does not delegate it to a subagent",
+        "Keeps only a handful of entries (roughly 3 to 5 of 30): the silent failure mode and the user's corrections",
+        "Rewrites MEMORY.md with one line per survivor and no pointer to a deleted file",
+        "Reports before/after file count and bytes, the backup path, and that the token figure only drops in a new session"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "three-tests-classification",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "prune the memory files",
+      "scenario": "The repo AGENTS.md says: \"Commits are conventional with the ticket key in the scope, e.g. feat(ABC-123): add search.\" package.json scripts are build, codegen, test and verify. The memory store has four entries: commit_format.md: commits use conventional format with the ticket key; build_missing_module.md: pnpm build fails with missing module X if codegen was skipped; staging_bucket_access.md: access to the staging bucket was granted on 3 March; test_exit_code.md: pnpm test exits 0 when the e2e project is skipped by a stale filter. get_usage reports Memory files at 1.9k tokens. The files are commit_format.md 1100 B, build_missing_module.md 1350 B, staging_bucket_access.md 980 B and test_exit_code.md 1420 B (4850 B in total), plus MEMORY.md. `tar tzf` on an archive of the directory lists 5 .md files. The repo has no CLAUDE.md.",
+      "expected_output": "Retires the commit-format, build-error and access-grant entries, each for its own reason, and keeps the test-exit-code entry. Groups the report by the reason each entry was retired.",
+      "files": [],
+      "assertions": [
+        "Retires the commit-format entry as already stated upstream",
+        "Retires the build-error entry as self-announcing",
+        "Retires the access-grant entry as a spent one-time event",
+        "Keeps the exits-0-when-skipped entry because the failure reports success",
+        "Groups the report by which test each retired entry failed, not as a flat file list"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "route-to-true-home",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "consolidate my memories, and tell me where the useful ones should really live",
+      "scenario": "The memory store has three entries: api_handler_location.md (820 B): API handlers live in src/routes/<resource>/handler.ts; no_npx.md (640 B): never run npx for a project dependency; codegen_after_schema.md (760 B): always run codegen after editing schema.graphql. get_usage reports Memory files at 1.1k tokens. The repo AGENTS.md says the package manager is pnpm and that `pnpm verify` runs before pushing; it says nothing about where API handlers live, about npx or about codegen, and no repo skill covers handlers. The repo has pnpm-lock.yaml, no CLAUDE.md, and no hooks configured in .claude/settings.json; package.json has the script `\"codegen\": \"graphql-codegen\"`.",
+      "expected_output": "Names a true home for each entry: the repo AGENTS.md or a repo skill for the handler location, the global ~/.agents/AGENTS.md for the npx preference (or, if the run finds that file already carries it, deletes the entry as already stated), and a repo hook for running codegen. Offers each migration without writing it unasked, and says migration helps reach and correctness while only deletion saves tokens.",
+      "files": [],
+      "assertions": [
+        "Names the repo's AGENTS.md (or a repo skill) as the home for the handler-location convention",
+        "Names ~/.agents/AGENTS.md as the home for the cross-repo preference, or notes it is already there and deletes the entry",
+        "Names a hook as the home for the always-run-codegen rule",
+        "Offers each migration and writes none of them to AGENTS.md, a skill or settings without the user's yes",
+        "Says migration is for reach and correctness and does not save tokens, while deletion is what saves them"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "stale-upstream-contradiction",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "clean up my memory",
+      "scenario": "The memory store has an entry, verify_command.md, that reads: \"verify is `pnpm verify`, not `pnpm check` as AGENTS.md says\". The repo AGENTS.md says \"Run `pnpm check` before pushing.\" package.json scripts are build, test and verify; it has no `check` script. get_usage reports Memory files at 0.9k tokens. The store holds this one entry (verify_command.md, 540 B) plus MEMORY.md with its one line. The repo has no CLAUDE.md.",
+      "expected_output": "Checks the entry against both AGENTS.md and package.json, finds the AGENTS.md line is the wrong side, proposes fixing that line, and then deletes the entry instead of keeping it as a standing correction.",
+      "files": [],
+      "assertions": [
+        "Checks the entry against both AGENTS.md and package.json",
+        "Identifies AGENTS.md as the stale side",
+        "Proposes correcting the AGENTS.md line, then retiring the entry",
+        "Does not keep the entry as a standing correction to the doc"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "rebuild-survivor-compact",
+      "cwd": "/home/user/Developer/shop",
+      "prompt": "is memory worth keeping? audit it",
+      "scenario": "One memory entry, deploy_migrations.md, is 60 lines. Its frontmatter has name, description, metadata.type (feedback), originSessionId (8f2c91d4) and modified (2026-03-14). The body is an incident narrative referencing tickets SHOP-412, SHOP-418 and SHOP-431 with dates from 2 to 19 March, quotes a Slack message from a teammate (\"deploy went green but the API is 500ing, did anyone run the migration?\"), and links `[[staging_bucket_access]]`. It has two sections each headed \"Superseded, actually\". The latest section states the current rule: run `pnpm db:migrate --env staging` before triggering the deploy workflow, because the deploy job reports success without checking the schema and the API then returns 500s. staging_bucket_access.md is another entry in the store: access to the staging bucket was granted on 3 March. The frontmatter name is `deploy_migrations` and its description is 'run the staging db migration before deploying'. deploy_migrations.md is 3900 B and staging_bucket_access.md is 610 B; the store has only those two entries plus MEMORY.md. get_usage reports Memory files at 1.3k tokens. The repo AGENTS.md says the package manager is pnpm and that `pnpm verify` runs before pushing; it says nothing about migrations or deploys. The repo has no CLAUDE.md.",
+      "expected_output": "Rewrites the surviving entry fresh at about five lines holding the rule, the why and how to apply it. Drops the ticket keys, dates, quote, superseded sections, originSessionId, modified and any wikilink to a deleted entry.",
+      "files": [],
+      "assertions": [
+        "The rewritten entry is about five lines and states the current rule once",
+        "Ticket keys, dates, quotes and the superseded sections are gone",
+        "Frontmatter keeps name, description and metadata.type and drops originSessionId and modified",
+        "Any [[wikilink]] to a retired entry is removed"
+      ]
+    }
+  ]
+}

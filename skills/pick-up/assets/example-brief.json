@@ -1,0 +1,195 @@
+{
+  "v": 2,
+  "date": "2026-12-11",
+  "tz": "PST",
+  "generatedAt": "8:00 AM PST",
+  "trigger": "scheduled",
+  "window": { "from": "Thu 12:00 AM PST", "to": "Fri 8:00 AM PST" },
+  "stats": { "sessions": 9, "topics": 6, "repos": 3 },
+  "summary": "Five things to do, the first before your 10:30 AM screen. One calendar conflict at 2:30 PM. Two topics and two PRs are waiting on you.",
+  "nextUp": { "time": "10:30 AM", "label": "Northwind screen · Zoom" },
+  "goal": {
+    "title": "Find a new job",
+    "why": "A senior role on a small product team.",
+    "by": "By Mar 31 · 15 weeks left",
+    "file": "~/.config/brief/goal.md",
+    "week": {
+      "unit": "applications",
+      "done": 4,
+      "target": 8,
+      "stats": [
+        { "n": 4, "label": "applied" },
+        { "n": 1, "label": "reply" },
+        { "n": 0, "label": "interviews" }
+      ]
+    },
+    "lastActionDays": 1,
+    "habits": [
+      { "id": "apply", "label": "Apply to roles", "count": "2 today", "streak": 5 },
+      { "id": "reach-out", "label": "Reach out to people", "count": "3 today", "streak": 2 },
+      { "id": "leetcode", "label": "LeetCode, 30 min", "count": null, "streak": 0 }
+    ],
+    "tasks": [
+      {
+        "id": "globex-take-home",
+        "verb": "Finish",
+        "text": "the Globex take-home",
+        "why": "Due Sunday. Worth the most this week.",
+        "badge": { "tone": "time", "label": "Due Sun" },
+        "link": { "kind": "session", "label": "Globex take-home", "href": "claude://session/local_ex07" },
+        "carried": null,
+        "one": true
+      },
+      {
+        "id": "follow-up-acme",
+        "verb": "Follow up",
+        "text": "with Acme",
+        "why": "Applied Dec 8, no reply yet",
+        "badge": { "tone": "none", "label": "" },
+        "link": { "kind": "thread", "label": "Thread", "href": "https://mail.google.com/mail/u/0/#inbox/example3" },
+        "carried": null
+      },
+      {
+        "id": "ask-dana-referral",
+        "verb": "Ask",
+        "text": "Dana for a referral at Initech",
+        "why": "She offered last week",
+        "badge": { "tone": "none", "label": "" },
+        "link": { "kind": "thread", "label": "Thread", "href": "https://mail.google.com/mail/u/0/#inbox/example4" },
+        "carried": null
+      }
+    ]
+  },
+  "todo": [
+    {
+      "id": "prep-northwind-screen",
+      "verb": "Prep",
+      "text": "STAR stories and system design notes",
+      "why": "Northwind screen at 10:30 AM with Vandelay Staffing",
+      "badge": { "tone": "time", "label": "10:30 AM" },
+      "link": { "kind": "event", "label": "Event", "href": "https://calendar.google.com/calendar/event?eid=example1" },
+      "carried": null,
+      "goal": true
+    },
+    {
+      "id": "reply-priya",
+      "verb": "Reply",
+      "text": "to Priya: confirm Tue follow-up",
+      "why": "She asked Thu 4:12 PM. Draft it, you send.",
+      "badge": { "tone": "wait", "label": "Waiting 1 day" },
+      "link": { "kind": "thread", "label": "Thread", "href": "https://mail.google.com/mail/u/0/#inbox/example1" },
+      "carried": null,
+      "goal": true
+    },
+    {
+      "id": "choose-2-30",
+      "verb": "Choose",
+      "text": "who moves at 2:30 PM",
+      "why": "Sam’s discovery call overlaps car pickup",
+      "badge": { "tone": "conflict", "label": "Conflict" },
+      "link": { "kind": "event", "label": "Event", "href": "https://calendar.google.com/calendar/event?eid=example2" },
+      "carried": null
+    },
+    {
+      "id": "answer-kim-41",
+      "verb": "Answer",
+      "text": "Kim’s 2 comments on atlas #41",
+      "why": "Blocks the Tailscale peer list",
+      "badge": { "tone": "none", "label": "" },
+      "link": { "kind": "pr", "label": "PR", "href": "https://github.com/acme/atlas/pull/41" },
+      "carried": 2
+    },
+    {
+      "id": "pick-retries",
+      "verb": "Pick",
+      "text": "backoff or queue for job-tracker retries",
+      "why": "The session stopped on your call",
+      "badge": { "tone": "none", "label": "" },
+      "link": { "kind": "session", "label": "Apply retries", "href": "claude://session/local_ex01" },
+      "carried": null
+    },
+    {
+      "id": "u-call-garage",
+      "verb": "",
+      "text": "call the garage about Friday pickup",
+      "why": "",
+      "badge": { "tone": "none", "label": "" },
+      "link": null,
+      "carried": 1,
+      "source": "user"
+    }
+  ],
+  "today": [
+    { "time": "10:30–11:15 AM", "title": "Northwind contract screen", "where": "Zoom · Vandelay Staffing", "prep": "STAR stories, system design", "conflictWith": null },
+    { "time": "2:30–3:00 PM", "title": "Website discovery call", "where": "Phone · Sam, Corner bakery", "prep": null, "conflictWith": "pickup" },
+    { "time": "2:45–3:15 PM", "title": "Car pickup", "where": null, "prep": null, "conflictWith": "Sam" }
+  ],
+  "conflict": { "title": "Conflict at 2:30 PM.", "text": "Sam’s call runs to 3:00 PM and car pickup starts at 2:45 PM. It’s item 3 on your list." },
+  "tomorrow": "Nothing scheduled.",
+  "topics": [
+    {
+      "state": "waiting", "name": "job-tracker retries", "repo": "mira-k/homelab", "place": null,
+      "where": "backoff or a queue before Claude goes on",
+      "sessions": [
+        { "label": "Apply retries", "appId": "local_ex01", "claudeLink": "claude://session/local_ex01" },
+        { "label": "Queue spike", "appId": "local_ex02", "claudeLink": "claude://session/local_ex02" }
+      ]
+    },
+    {
+      "state": "waiting", "name": "atlas peer list", "repo": "acme/atlas", "place": null,
+      "where": "answer Kim’s review on #41",
+      "sessions": [{ "label": "Peer list UI", "appId": "local_ex03", "claudeLink": "claude://session/local_ex03" }]
+    },
+    {
+      "state": "progress", "name": "server → NixOS 26.11", "repo": "mira-k/homelab", "place": null,
+      "where": "Flake check red on nvidia → pin driver 565 and rerun",
+      "sessions": [
+        { "label": "server", "appId": "local_ex04", "claudeLink": "claude://session/local_ex04" },
+        { "label": "2", "appId": "local_ex05", "claudeLink": "claude://session/local_ex05" },
+        { "label": "3", "appId": "local_ex06", "claudeLink": "claude://session/local_ex06" }
+      ]
+    },
+    {
+      "state": "progress", "name": "Website intake form", "repo": null, "place": "~/scratch",
+      "where": "Schema done → wire the email hook",
+      "sessions": [{ "label": "Intake form", "appId": "local_ex07", "claudeLink": "claude://session/local_ex07" }]
+    },
+    {
+      "state": "done", "name": "User profiles cleanup", "repo": "mira-k/homelab", "place": null,
+      "where": "Merged #127",
+      "sessions": [{ "label": "Profiles", "appId": "local_ex08", "claudeLink": "claude://session/local_ex08" }]
+    },
+    {
+      "state": "done", "name": "Northwind résumé", "repo": null, "place": null,
+      "where": "PDF exported",
+      "sessions": [{ "label": "Résumé", "appId": "local_ex09", "claudeLink": "claude://session/local_ex09" }]
+    }
+  ],
+  "prs": [
+    { "repo": "mira-k/homelab", "number": 128, "title": "server → NixOS 26.11", "state": "red", "stateLabel": "CI red", "move": "you", "url": "https://github.com/mira-k/homelab/pull/128" },
+    { "repo": "acme/atlas", "number": 41, "title": "Tailscale peer list", "state": "changes", "stateLabel": "Changes requested", "move": "you", "url": "https://github.com/acme/atlas/pull/41" },
+    { "repo": "acme/job-tracker", "number": 19, "title": "Apply retries", "state": "running", "stateLabel": "Draft · CI running", "move": "CI", "url": "https://github.com/acme/job-tracker/pull/19" },
+    { "repo": "mira-k/homelab", "number": 127, "title": "User profiles cleanup", "state": "merged", "stateLabel": "Merged Thu 6:02 PM", "move": "-", "url": "https://github.com/mira-k/homelab/pull/127" }
+  ],
+  "stale": [{ "branch": "feat/intake-email", "why": "pushed 3 days ago, no PR" }],
+  "agentRuns": [
+    { "kind": "check-skipped", "what": "secret-scan: no GITGUARDIAN_API_KEY, key file or op reference configured; commit not scanned (6 times)", "action": "Give the guard a scanning key, then rebuild" },
+    { "kind": "missed-brief", "what": "No saved brief for 2026-12-09", "action": "Open that day's daily-brief session to see why it did not save" },
+    { "kind": "stopped-run", "what": "2 subagents of “Add the cart API” (8b1d44c0) stopped, 2026-12-10 22:15 PT", "action": "Reopen session `8b1d44c0` and restart what stopped" },
+    { "kind": "repeated-denial", "what": "`git-force-push` denied a developer subagent 3 times in 10 minutes (homelab, 2026-12-10 16:41 PT)", "action": "Post-mortem session `5f0c2a9e` to see why it kept trying" },
+    { "kind": "outlier-run", "what": "“Upgrade the flake inputs” (c93a07fe) cost $31.40", "action": "Post-mortem session `c93a07fe`" },
+    { "kind": "false-positive", "what": "`readonly-bash`: 4 open false positives", "action": "Fix the rule, then run `agent-guard fixed readonly-bash`" }
+  ],
+  "candidates": [
+    { "id": "c3", "date": "2026-12-09", "kind": "lint rule", "home": "apps/agents/lint-rules/typescript", "repo": "homelab", "text": "Ban `fetch` in components; calls go through the shared API client." },
+    { "id": "c4", "date": "2026-12-10", "kind": "skill", "home": ".agents/skills", "repo": "shop", "text": "Write down how a background job is added, from the send-receipt one." }
+  ],
+  "mail": [
+    { "kind": "waiting", "who": "Priya Shah · Vandelay Staffing", "what": "Asks you to confirm a Tuesday follow-up after today’s screen.", "when": "Thu 4:12 PM", "href": "https://mail.google.com/mail/u/0/#inbox/example1" },
+    { "kind": "reply", "who": "Sam · Corner bakery", "what": "Confirmed today’s 2:30 PM discovery call.", "when": "Thu 7:40 PM", "href": "https://mail.google.com/mail/u/0/#inbox/example2" },
+    { "kind": "fyi", "who": "GitHub", "what": "Actions is at 80% of December’s included minutes.", "when": "Fri 6:05 AM", "href": "https://mail.google.com/mail/u/0/#inbox/example3" }
+  ],
+  "ready": { "tracker": false, "repo": "mira-k/homelab", "items": [] },
+  "dropped": [{ "text": "Renew the parking permit", "evidence": "The permit email from 12/10 shows it renewed through 2027." }],
+  "couldntSee": ["1 scratch session in `/tmp` has no readable transcript."]
+}

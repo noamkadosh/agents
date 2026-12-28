@@ -1,0 +1,119 @@
+# Repo rules for agent-guard (ADR 5), tested by guard/tests/homelab_rules.rs.
+#
+# The guard hands over one command at a time, the shell's quotes removed except around a word
+# holding whitespace, a `$(…)` left whole in its word, and also hands over each command a live
+# `$(…)`, backtick, `<(…)` or `>(…)` runs. With `after_wrappers`, a pattern sees each command
+# without redirects and without the wrappers in front of it (`sudo`, `ssh`, `su -c`, `sh -c`,
+# `env`, `timeout`, `xargs`, `find -exec`, `direnv exec`, `nix … -c`, `nix-shell --run`), so it
+# names only the command it means. A command named elsewhere (`rg 'sops -d'`, a commit message)
+# passes. So does a heredoc body, unless a shell may read it. `except` is a second pattern: a
+# command that also matches it is left alone by that rule.
+# Known gaps: no rule sees past `eval`, `stdbuf`, `flock`, `watch`, `runuser`, `systemd-run`,
+# `setsid`, `doas`, `parallel`, `time -v`, `docker exec` or the like; past `sudo` or
+# `direnv exec` it still reads the `-c` string of `runuser`, `flock`, `script`, `sg` and of a shell
+# named further on, but not where that `sudo` is inside a shell string, nor over `ssh` with the
+# string in quotes of its own (`ssh h sudo systemd-run bash -c "'…'"`). A launcher after
+# `nix … -c` hides the shell it starts. Nor does a rule see a
+# substitution after `$'…\'…'`, one holding a `case` pattern, or a `\$(…)` in a heredoc that
+# `bash` reads. A quoted argument ending in `#sops`, `#deploy` or `#nixos-rebuild` after `nix run`
+# can stop a harmless command. The package manager rule misses `nix run nixpkgs#bun -- test`,
+# `bun <file>` (runs the file on bun) and `bun --preload ./f test`. It refuses `bun -e "test"`,
+# `bun --cwd test run build`, `pnpm -C <another repo> install`, a bare `npm run` or `pnpm run`,
+# and any reading form its `except` doesn't name (`npm config get`, `npm pkg get`).
+
+# The regex engine has no lookahead, so this lists what is denied (subcommands, flags other than
+# help and version, and a bare file, which opens the editor) and leaves `filestatus` to pass.
+[[rule]]
+pattern = '''(?xs)
+^( (\S*/)?sops | "[^"]*/sops" | '[^']*/sops' | nix\s(.*\s)?run\s(.*\s)?\S*\#sops["']?(\s+--)? )\s+
+(--config(=|\s+)("[^"]*"|'[^']*'|\S)+\s+|--verbose\s+)*
+( (exec-env|exec-file|publish|keyservice|groups|updatekeys|decrypt|encrypt|rotate|edit|set|unset)
+  (\s*$ | \s+([^-\s]|-[^-h]|--([^h]|h[^e])|(-h|--help)\s+[^\s\d;&|]))
+| -[^-hv]
+| --([^chv\s]|ch|hc)
+| ["']?[./~$]
+| [^-\s]\S*\.
+)'''
+after_wrappers = true
+decision = "deny"
+reason = "Agents don't open or change the sops secrets here: plaintext would land in the transcript. Give the user the command to run. `sops filestatus <file>` is allowed."
+
+[[rule]]
+pattern = '''(?xs)
+^( (\S*/)?(nixos-rebuild(-ng)?|switch-to-configuration)
+| ("[^"]*|'[^']*)/(nixos-rebuild(-ng)?|switch-to-configuration)["']
+| nix\s(.*\s)?run\s(.*\s)?\S*\#nixos-rebuild(-ng)?["']?
+)\s(.*\s)?(switch|test|boot)([\s;&|"')]|$)'''
+after_wrappers = true
+decision = "ask"
+reason = "This activates a configuration on a live machine, which needs explicit operator direction. `nixos-rebuild build` checks it without activating."
+
+# deploy-rs, then the root deploy wrapper, whose `status` only observes.
+[[rule]]
+pattern = '''(?xs)
+^( ( (\S*/)?deploy | "[^"]*/deploy" | '[^']*/deploy' | nix\s(.*\s)?run\s(.*\s)?\S*deploy-rs\S*(\s+--)? )
+  (\s*([;&|"')]|$) | \s+([^-\s]|-[^-hV]|--([^hv]|ho)))
+| ( (\S*/)?homelab-deploy | "[^"]*/homelab-deploy" | '[^']*/homelab-deploy' | nix\s(.*\s)?run\s(.*\s)?\S*\#(\S*\.)?(homelab-)?deploy["']?(\s+--)? )
+  \s+(deploy|rollback|reconcile)([\s;&|"')]|$)
+)'''
+after_wrappers = true
+decision = "ask"
+reason = "This deploys to a live machine or updates its deployment record, which needs explicit operator direction. The wrapper's `status` only observes."
+
+# npm, pnpm and yarn, whatever follows, except lookups: pnpm and yarn run any script or binary by
+# its bare name, so no list of verbs is complete. Then `bun test` and bun's `--bun`, which run
+# code on bun's runtime (ADR 16).
+[[rule]]
+pattern = '''(?xs)
+^( (corepack\s+)?(\S*/)?(npm|pnpm|yarn)(@\S*)? ([\s<>]|$)
+ | nix\s(.*\s)?run\s(.*\s)?\S*\#(pnpm|yarn)["']? (\s|$)
+ | (\S*/)?bun
+   (\s+(-[cF]|--(cwd|config|env-file|filter))(\s+|=)("[^"]*"|'[^']*'|[^\s"'])+ | \s+-("[^"]*"|'[^']*'|\S)+)*
+   ( \s+test
+   | (\s+run(\s+(-[cF]|--(cwd|config|env-file|filter))(\s+|=)("[^"]*"|'[^']*'|[^\s"'])+ | \s+-("[^"]*"|'[^']*'|\S)+)*)?
+     \s+(-b|--bun) )
+   ([\s;&|"')<>]|$)
+)'''
+# The lookups: a manager, any of the flags named for it, then a word that only reads. One block
+# each, because `-w` takes a value for npm and none for pnpm, and yarn runs a script of any name
+# it has no command for.
+except = '''(?xs)
+# npm.
+^(corepack\s+)?(\S*/)?npm(@\S*)?
+(\s+( (-[CFw]|--(dir|cwd|prefix|filter|loglevel|registry|cache|userconfig|workspace))(\s+|=)("[^"]*"|'[^']*'|[^\s"'])+
+      | -[gslr] | --(json|global|silent|long|all|parseable|recursive|prod|dev|offline|prefer-offline|no-color) | --(reporter|color)=[^\s"']+ ))*
+\s+
+  ( (info|list|why|outdated|help|--help|-h) (\s|$)
+  | (--version|-v)$
+  | (install|i|ci|add|remove|rm|uninstall|update|up|upgrade)\s+(--help|-h)$
+  # `audit`, without `fix`, or a flag that starts like `--fix` or `--ignore`, which write.
+  | audit(\s+(signatures|low|moderate|high|critical|info|dev|prod|optional|peer|-[^-\s]\S*|--([^fi\s]\S*|f[^i\s]\S*|i[^g\s]\S*)))*$
+  | (view|v|show|search|ls|ll|explain|root|prefix|bin|whoami) (\s|$)
+  | version(\s+--json)?$ )
+# pnpm.
+| ^( (corepack\s+)?(\S*/)?pnpm(@\S*)? | nix\s(.*\s)?run\s(.*\s)?\S*\#pnpm["']?(\s+--)? )
+(\s+( (-[CF]|--(dir|cwd|prefix|filter|loglevel|registry|cache|userconfig|reporter))(\s+|=)("[^"]*"|'[^']*'|[^\s"'])+
+      | -[gslrw] | --(json|global|silent|long|all|parseable|recursive|prod|dev|offline|prefer-offline|no-color|workspace-root) | --(reporter|color)=[^\s"']+ ))*
+\s+
+  ( (info|list|why|outdated|help|--help|-h) (\s|$)
+  | (--version|-v)$
+  | (install|i|ci|add|remove|rm|uninstall|update|up|upgrade)\s+(--help|-h)$
+  # `audit`, without `fix`, or a flag that starts like `--fix` or `--ignore`, which write.
+  | audit(\s+(signatures|low|moderate|high|critical|info|dev|prod|optional|peer|-[^-\s]\S*|--([^fi\s]\S*|f[^i\s]\S*|i[^g\s]\S*)))*$
+  | (view|show|search|ls|ll|explain|root|prefix|bin|store\s+path|licenses\s+list) (\s|$)
+  | version(\s+--json)?$ )
+# yarn.
+| ^( (corepack\s+)?(\S*/)?yarn(@\S*)? | nix\s(.*\s)?run\s(.*\s)?\S*\#yarn["']?(\s+--)? )
+(\s+( (-[CF]|--(dir|cwd|prefix|filter|loglevel|registry|cache|userconfig))(\s+|=)("[^"]*"|'[^']*'|[^\s"'])+
+      | -[gslr] | --(json|global|silent|long|all|parseable|recursive|prod|dev|offline|prefer-offline|no-color) | --(reporter|color)=[^\s"']+ ))*
+\s+
+  ( (info|list|why|outdated|help|--help|-h) (\s|$)
+  | (--version|-v)$
+  | (install|i|ci|add|remove|rm|uninstall|update|up|upgrade)\s+(--help|-h)$
+  # `audit`, without `fix`, or a flag that starts like `--fix` or `--ignore`, which write.
+  | audit(\s+(signatures|low|moderate|high|critical|info|dev|prod|optional|peer|-[^-\s]\S*|--([^fi\s]\S*|f[^i\s]\S*|i[^g\s]\S*)))*$
+  | versions$ )
+'''
+after_wrappers = true
+decision = "deny"
+reason = "This repo uses bun: `bun install`, `bun add --exact <pkg>`, `bun remove <pkg>` or `bun run <script>`, not npm, pnpm or yarn (`npm view` and other lookups are fine). For tests, `bun run test`: bare `bun test`, like `--bun`, runs them on bun's runtime instead of Node."

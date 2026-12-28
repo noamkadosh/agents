@@ -1,0 +1,19 @@
+#!/bin/sh
+# Stands in for as-agent: answers whoami from $FAKE_GH/whoami.json, logs the role of each call and
+# runs the command. A role named in $FAKE_GH/broken fails.
+role=$1
+if [ -f "$FAKE_GH/broken" ] && grep -qx "$role" "$FAKE_GH/broken"; then
+  echo "error: the $role App's key is unreadable" >&2
+  exit 1
+fi
+[ "$GH_REPO" = o/r ] || { echo "error: no repo named" >&2; exit 1; }
+if [ "$role" = whoami ]; then
+  cat "$FAKE_GH/whoami.json"
+  exit
+fi
+shift
+printf '%s %s\n' "$role" "$*" >>"$FAKE_GH/roles.log"
+if [ -f "$FAKE_GH/falls-back" ] && grep -qx "$role" "$FAKE_GH/falls-back"; then
+  echo "as-agent: running as you: the $role App is not installed on o/r" >&2
+fi
+exec "$@"
