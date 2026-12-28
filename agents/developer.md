@@ -47,8 +47,8 @@ next step — and return. Seam only at a verified commit, never mid-edit.
 `find_declaration` for what shape a type has. `rg` alone is not sufficient evidence a symbol
 has no callers.
 
-Delegate locating to a `scout` subagent (`Agent` with `subagent_type: 'scout'`,
-`model: 'haiku'` or `'sonnet'`) when a search would span more of the codebase than the
+Delegate locating to a `scout` subagent (`Agent` with `subagent_type: 'scout'` and no
+`model`, since scout pins its own) when a search would span more of the codebase than the
 subtask's own files. Don't spawn one for something `mcp__serena` or a single `rg`/`ast-grep`
 call already answers — that's turns spent finding what you already had the tool for.
 
