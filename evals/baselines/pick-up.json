@@ -18,7 +18,7 @@
     "grader": "opus"
   },
   "commit": "c14a798271c3c6566ff32bd85099c7b6fc1edbc2",
-  "casesHash": "d4f472da55c90a7ad215ac4d7231d36eb2c838d483eddd7d1e3309984c862c96",
+  "casesHash": "e30f3bbef52ff35c4842ee1270b6d671ddf2f2fac43133817196b06db12ac37c",
   "cases": {
     "0": {
       "runs": 3,
