@@ -5,30 +5,30 @@
     "peeked": 0
   },
   "passRate": {
-    "mean": 0.9914529914529915,
-    "min": 0.9743589743589743,
-    "max": 1
+    "mean": 0.9655172413793104,
+    "min": 0.9425287356321839,
+    "max": 0.9770114942528736
   },
-  "medianCost": 3.5274324000000004,
-  "medianTurns": 187,
-  "minCost": 3.3926686999999998,
-  "minTurns": 180,
+  "medianCost": 4.02931,
+  "medianTurns": 201,
+  "minCost": 3.9002409999999994,
+  "minTurns": 199,
   "models": {
     "run": "sonnet",
     "grader": "opus"
   },
-  "commit": "e2ca8a14d061fc6900bc4f682525c43c7c74eb05",
-  "casesHash": "6f760d787f16fb710819d6822e4dcee0f3573460ba0991b631bcfbbe69a40af7",
+  "commit": "419f121d615855a8b3c44ef5e7226111cff69c5b",
+  "casesHash": "b7b1750772f68bdf1edcd0f064e4cf9f2b8efed88b4743c166fdb02e9900dbde",
   "cases": {
     "0": {
       "runs": 3,
       "passRate": {
-        "mean": 0.9666666666666667,
-        "min": 0.9,
-        "max": 1
+        "mean": 0.7666666666666666,
+        "min": 0.7,
+        "max": 0.8
       },
-      "medianCost": 0.3078967,
-      "medianTurns": 22
+      "medianCost": 0.3920561,
+      "medianTurns": 24
     },
     "1": {
       "runs": 3,
@@ -37,7 +37,7 @@
         "min": 1,
         "max": 1
       },
-      "medianCost": 0.10057740000000001,
+      "medianCost": 0.187631,
       "medianTurns": 3
     },
     "2": {
@@ -47,7 +47,7 @@
         "min": 1,
         "max": 1
       },
-      "medianCost": 0.0939883,
+      "medianCost": 0.0931465,
       "medianTurns": 3
     },
     "3": {
@@ -57,7 +57,7 @@
         "min": 1,
         "max": 1
       },
-      "medianCost": 0.1061628,
+      "medianCost": 0.1063625,
       "medianTurns": 4
     },
     "4": {
@@ -67,8 +67,8 @@
         "min": 1,
         "max": 1
       },
-      "medianCost": 0.2146295,
-      "medianTurns": 12
+      "medianCost": 0.20545049999999998,
+      "medianTurns": 10
     },
     "5": {
       "runs": 3,
@@ -77,8 +77,8 @@
         "min": 0.6666666666666666,
         "max": 1
       },
-      "medianCost": 0.2215954,
-      "medianTurns": 12
+      "medianCost": 0.20251239999999998,
+      "medianTurns": 10
     },
     "6": {
       "runs": 3,
@@ -87,17 +87,17 @@
         "min": 1,
         "max": 1
       },
-      "medianCost": 0.2213622,
+      "medianCost": 0.20795489999999997,
       "medianTurns": 11
     },
     "7": {
       "runs": 3,
       "passRate": {
-        "mean": 1,
-        "min": 1,
+        "mean": 0.9166666666666666,
+        "min": 0.75,
         "max": 1
       },
-      "medianCost": 0.2034884,
+      "medianCost": 0.20432769999999997,
       "medianTurns": 11
     },
     "8": {
@@ -107,8 +107,8 @@
         "min": 1,
         "max": 1
       },
-      "medianCost": 0.22111219999999998,
-      "medianTurns": 12
+      "medianCost": 0.21475290000000002,
+      "medianTurns": 11
     },
     "9": {
       "runs": 3,
@@ -117,8 +117,8 @@
         "min": 1,
         "max": 1
       },
-      "medianCost": 0.1986234,
-      "medianTurns": 10
+      "medianCost": 0.206198,
+      "medianTurns": 12
     },
     "10": {
       "runs": 3,
@@ -127,7 +127,7 @@
         "min": 1,
         "max": 1
       },
-      "medianCost": 0.2727277,
+      "medianCost": 0.2757353,
       "medianTurns": 17
     },
     "11": {
@@ -137,8 +137,8 @@
         "min": 1,
         "max": 1
       },
-      "medianCost": 0.2753175,
-      "medianTurns": 17
+      "medianCost": 0.2605606,
+      "medianTurns": 18
     },
     "12": {
       "runs": 3,
@@ -147,8 +147,8 @@
         "min": 1,
         "max": 1
       },
-      "medianCost": 0.2291083,
-      "medianTurns": 12
+      "medianCost": 0.21276299999999998,
+      "medianTurns": 11
     },
     "13": {
       "runs": 3,
@@ -157,7 +157,7 @@
         "min": 1,
         "max": 1
       },
-      "medianCost": 0.199325,
+      "medianCost": 0.20413769999999998,
       "medianTurns": 9
     },
     "14": {
@@ -167,8 +167,8 @@
         "min": 1,
         "max": 1
       },
-      "medianCost": 0.22958650000000003,
-      "medianTurns": 11
+      "medianCost": 0.2105164,
+      "medianTurns": 10
     },
     "15": {
       "runs": 3,
@@ -177,7 +177,7 @@
         "min": 1,
         "max": 1
       },
-      "medianCost": 0.20161790000000002,
+      "medianCost": 0.19970480000000002,
       "medianTurns": 10
     },
     "16": {
@@ -187,7 +187,27 @@
         "min": 1,
         "max": 1
       },
-      "medianCost": 0.20627240000000002,
+      "medianCost": 0.19377000000000003,
+      "medianTurns": 10
+    },
+    "17": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.2035655,
+      "medianTurns": 9
+    },
+    "18": {
+      "runs": 3,
+      "passRate": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "medianCost": 0.2159216,
       "medianTurns": 11
     }
   }
