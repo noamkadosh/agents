@@ -3,7 +3,7 @@
 The item ships as several PRs, one per part (ADR 21 of the homelab repo). This session is **Main**:
 it plans, starts a session per part, follows them and closes the item, and builds none of them
 (unless there are no session tools, below). What a part's session does is `part-run.md`. Main's
-title and status are what `planner write` prints for it.
+status is what `planner write` prints for it, and so is its title, after the project name.
 
 ## Plan
 
@@ -51,8 +51,8 @@ many is the planner's answer, not yours.
    resets its branch to `origin/<base>`.
 2. **Look first:** a session of this `name` in `list_sessions` (`linked: true`) was started and never
    recorded, so record `started` and start none. **`start_session`** with `initiation: "user_asked"` (the approval asked for it),
-   `use_worktree: true`, `source_branch: <base>`, `title` the part's, `name` its id
-   (`list_sessions` shows it), and this `prompt`:
+   `use_worktree: true`, `source_branch: <base>`, `title` `<project> · ` and the part's title,
+   `name` its id (`list_sessions` shows it), and this `prompt`:
 
    ```text
    Use the feature-development skill. You are one part's session: Main's plan id <main>, part id <id>, item <ITEM>.

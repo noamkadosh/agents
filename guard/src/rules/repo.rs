@@ -103,10 +103,11 @@ fn check_repo(top: &Path, segments: &[&Segment]) -> Option<Verdict> {
         Verdict::ask(
             "repo:config",
             format!(
-                "{} is malformed: {e}. To go on, fix that file or approve this call.",
+                "{} is malformed: {e}. To go on, fix that file.",
                 path.display()
             ),
         )
+        .with_question("Or approve this call.")
     };
     let file: File = match toml::from_str(&text) {
         Ok(file) => file,

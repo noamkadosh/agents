@@ -86,6 +86,8 @@ pub fn compare(bash: &Bash, replay: &Replay) -> Result<i32, String> {
             "cwd": bash.sides[side].cwd,
             "session_id": "compare",
             "agent_type": bash.agent,
+            // The guard takes a call for a subagent's by its id, not its type.
+            "agent_id": bash.agent.as_ref().map(|_| "compare"),
         });
         replay
             .hook(side, "pre-tool-use", &event, files, Some(&paths[side]))

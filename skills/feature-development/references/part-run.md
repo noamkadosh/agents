@@ -46,8 +46,10 @@ a redo.
    write takes the approval from Main's plan, with no click (`planner.md` has the commands). **A plan
    that was ever in `grilling` or `review` can't**, so never write those first. A refusal names the
    difference and the way out: follow it, taking the spec from step 3's copy, not from Main's worktree.
-6. Set the title it printed and `next_leg: build`, and go to step 5. Briefs point at
-   `<ITEM>/research.md`; `<ITEM>/review-v<v>/spec.md` is the whole item, for context only.
+6. Set the session title (`<project> · `, then what the write printed) and `next_leg: build`, and go
+   to step 5.
+   Briefs point at `<ITEM>/research.md`; `<ITEM>/review-v<v>/spec.md` is the whole item, for context
+   only.
 
 ## Redoing a part
 

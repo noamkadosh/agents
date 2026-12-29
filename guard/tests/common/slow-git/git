@@ -1,0 +1,4 @@
+#!/bin/sh
+# Outlasts the held-out walk's time budget, then finds no repo.
+sleep 0.4
+exit 1

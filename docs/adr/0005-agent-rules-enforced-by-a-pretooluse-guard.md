@@ -114,3 +114,10 @@ The `merge-gate` rule asks before an agent merges or approves a PR, posts `agent
 ## Update 2026-12-28
 
 The done-gate now takes one expected failure, a stale eval baseline, which supersedes "The done-gate takes no expected failures" (2026-12-25). It is not the one dropped then: the hook takes it from `bin/check`'s own record, never from what a brief says, and `bin/check` writes that record only after a full run in which nothing else failed. Nor can the subagent fix it, since the refresh is a paid run of the main session. `bin/check` stays red. See [ADR 6's amendment of 2026-12-28](0006-verify-contract-bin-check-and-check-fast.md).
+
+## Update 2026-12-29
+
+From #10.
+
+- **Only the main session is asked; a subagent is denied.** Claude Code shows a subagent's prompt in the main session, where it waits for whoever is there: one agent waited 19 hours. So when a subagent or teammate makes the call (the hook input has an `agent_id`), an `ask` that wins becomes a denial under the same rule id. It says that nobody can approve it here, and to use the alternative or report the exact command to the caller, which can still ask the user. It doesn't offer the user's override, as in ADR 9 for a read-only agent. This covers every `ask`: `install-ephemeral`, `merge-gate`, a too-wide held-out search, repo rules, and a malformed repo rules file, which stops a subagent's Bash in that repo until the file is fixed. `agent_type` is no signal, since a main session started with `--agent` has one.
+- **The done-gate's message leaves room for the brief.** It still sends an agent back once, but says that an agent whose brief leaves `bin/check` to the main session may finish by saying so. A marker in the brief that switches the gate off was considered and dropped: it would save one short turn, and the hook would have to read the brief from an undocumented transcript format.

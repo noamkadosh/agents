@@ -42,7 +42,8 @@ It exits 1 (2 for a `--root` or `PLANNER_ROOT` refusal), and the message says wh
 - **Publish every version with `planner write <plan-id>`, the JSON on stdin**, never the Write
   tool. On a non-zero exit, read the message (above). A second output
   line, `not acted on yet: …`, names clicks and follow-up choices that wait for you: act on them
-  next. A `session title: …` line is the title to set (SKILL.md, "Show the status"). Use a heredoc
+  next. A `session title: …` line is the title to set, after the project name (SKILL.md, "Show the
+  status"). Use a heredoc
   (`planner write <plan-id> <<'EOF' … EOF`). To change a field of the stored plan:
   `plan=$(planner show <plan-id>) && jq '.stage="fixing"' <<<"$plan" | planner write <plan-id>`.
   The `&&` stops a failed `show` from reaching `write`.
