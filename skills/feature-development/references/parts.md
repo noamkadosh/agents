@@ -3,7 +3,7 @@
 The item ships as several PRs, one per part (ADR 21 of the homelab repo). This session is **Main**:
 it plans, starts a session per part, follows them and closes the item, and builds none of them
 (unless there are no session tools, below). What a part's session does is `part-run.md`. Main's
-title and status are what `planner write` prints for it.
+status is what `planner write` prints for it, and so is its title, after the project name.
 
 ## Plan
 

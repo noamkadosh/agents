@@ -50,15 +50,16 @@ Then group:
 - When the helper's excerpts don't settle a topic, read the end of its transcript (`tail -c
   4000 <transcript>`) before guessing. Read transcripts directly; the app's export is rate
   limited.
-- **Link every session** of a topic. In the chat message the first link's text is the session
-  title cut to three words or fewer, and further sessions are numbered:
+- **Link every session** of a topic. In the chat message the first link's text is the session's
+  **short title**, and further sessions are numbered:
   `[Apply retries](#local_<id>), [2](#local_<id>)`. `#local_<id>` opens the session in the
   desktop app. A session with no `appId` gets no link; write "no app record" rather than
-  inventing one.
+  inventing one. The short title is the session title without a leading project name
+  (`shop · `), cut to three words or fewer.
 - **Fetch each session's `claude://` link** with `mcp__ccd_session_mgmt__list_sessions` (its
   `link` field). The saved brief needs it (step 6), because `#local_` links do nothing in a
   browser. Use `null` only for a session with no app record. In the JSON each session's
-  `label` is its own title cut to three words or fewer; only a repeat of a title already in
+  `label` is its own short title; only a repeat of a title already in
   the topic is numbered (`"2"`, `"3"`). A session with no title is `"Untitled"`.
 
 ## Agent runs and candidates
@@ -380,8 +381,8 @@ Full brief: [open](<page link>)
 - 🟠 rows start "Waiting on you:" plus what (decision, review, answer, a click on Ready).
 - 🔵 rows say "<where it stands> → <next move>".
 - ✅ rows give the outcome in five words or fewer.
-- Sessions: link every session of the topic. The first link's text is the session title cut
-  to three words or fewer. Further sessions are numbered: `[2](#local_…)`, `[3](#local_…)`.
+- Sessions: link every session of the topic. The first link's text is its short title
+  (step 1). Further sessions are numbered: `[2](#local_…)`, `[3](#local_…)`.
   A session with no `appId` is written `no app record`, with no link.
 - More than 8 topics: fold all done topics into one row,
   `| ✅ | <n> more done | <names, comma-separated> | <their links, numbered> |`.

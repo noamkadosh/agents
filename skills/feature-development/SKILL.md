@@ -97,9 +97,12 @@ Fix 1–2, Final Internal Review, Publish, PR Review 1–3, PR Fix 1–3, Final 
 Deploy, Production Verification, Done; at any time Blocked, Stopped, Check failed, Closed. As the
 first act of every phase, this session (never a subagent):
 
-- writes the new stage to the plan, which carries `item`, and sets the title that `planner write`
-  prints (`<id>: session title: …`) with `set_session_title` (`session_id: "self"`). Where no write
-  says it (no planner, or a stop the plan can't take), composes it from the names above:
+- writes the new stage to the plan, which carries `item`, and sets the session title with
+  `set_session_title` (`session_id: "self"`): `<project> · `, then what `planner write` prints after
+  `<id>: session title: `. `<project>` is the repo's name in its `origin` URL (`shop` for
+  `acme/shop`), or the root checkout's folder name without one. Only the session title carries it,
+  never the plan's `title`. Where no write says the rest (no planner, or a stop the plan can't
+  take), composes that from the names above:
   `Issue #<item> · <status> · <description>`, with `PR #<number> · ` before the status once the PR
   is open. A tracker key drops the `#` (`Issue ABC-123`). The description is a short plain phrase,
   not jargon copied from the item. A split item's Main puts `Main` in the PR's place, and
