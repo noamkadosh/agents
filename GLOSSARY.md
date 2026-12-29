@@ -10,13 +10,13 @@
 
 **Context budget**: the size limits CI enforces on text loaded into every agent session: bytes for the global `AGENTS.md`, characters for each hand-authored skill description.
 
-**Daily eval run**: the scheduled measurement of `main` in this repo: the evals of each skill and agent that changed since it was last measured, compared with its baseline.
+**Daily eval run**: the scheduled measurement of `main` in this repo: the evals of each skill and agent that changed since it was last measured, compared with its baseline. Decided in ADR 23, not built yet (#28).
 
 **Drift**: bookkeeping that no longer matches reality (a stale spec, a moved branch, a missing label). Repaired and mentioned, never a reason to refuse.
 
 **Escape hatch**: an inline comment or attribute that suppresses one lint finding at one site, and must state its reason (`ast-grep-ignore: <rule-id> -- <reason>`, `@ts-expect-error -- <reason>`, `#[expect(<lint>, reason = "…")]`). A suppression without a reason is itself a finding.
 
-**Eval gate**: the local step, in a repo that documents one, run once before a PR and once after its last fix if a fix touched what it covers. It reruns the evals a branch affects, compares them with their baselines, and blocks on a regression unless overridden. This repo has the daily eval run instead.
+**Eval gate**: the local step, in a repo that documents one, run once before a PR and once after its last fix if a fix touched what it covers. It reruns the evals a branch affects, compares them with their baselines, and blocks on a regression unless overridden. This repo has none (ADR 23).
 
 **Eval history**: a machine's own record of every measurement: what was measured, when, the score and the verdict. It is what decides whether something changed since.
 

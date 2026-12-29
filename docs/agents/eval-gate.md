@@ -36,8 +36,8 @@ node evals/run.mjs report "$OUT"
 
 ## Measuring `main` by hand
 
-Only when the user asks. This stands in until the daily run is built: it runs each skill 3 times (roughly $5-30 notional
-each) and calls a mean below the baseline's minimum a regression.
+Only when the user asks. This stands in until the daily run is built: it runs each skill 3 times
+(roughly $5-30 notional each) and calls a mean below the baseline's minimum a regression.
 
 In a checkout with nothing uncommitted or untracked, at `origin/main` after a fetch:
 
@@ -47,11 +47,14 @@ node evals/run.mjs gate "$OUT" --base <last-measured-commit> --auto-targeted
 ```
 
 Nothing records the last measured commit: ask the user for it, and tell them which commit you
-measured. A baseline's `commit` field is a hint to offer them: it dates the baseline, not the last
-measurement, and may be missing from `main`. `--auto-targeted` runs only the skills and agents edited since then; `gate.md` lists
-the affected ones it did not run. An edit to `global/AGENTS.md` reaches every skill and agent,
-and this command does not measure that reach. Doing so takes `--confirm-full` in place of
-`--auto-targeted` (a little over $200): ask first.
+measured. As a hint, offer the commit that last moved a baseline
+(`git log -1 --format=%H -- evals/baselines/<name>.json`), not the file's own `commit` field, which
+is often missing from `main`.
+
+`--auto-targeted` runs only the skills and agents edited since then; `gate.md` lists the affected
+ones it did not run. An edit to `global/AGENTS.md` reaches every skill and agent, and this command
+does not measure that reach. Doing so takes `--confirm-full` in place of `--auto-targeted` (a little
+over $200): ask first.
 
 | Exit | Meaning | Do |
 | --- | --- | --- |

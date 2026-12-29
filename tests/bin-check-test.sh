@@ -50,6 +50,7 @@ put lint-rules/rust/lints.toml '[lints.clippy]'
 put crate/main.rs 'fn main() {}'
 # shellcheck disable=SC2016 # expands when the fixture's test runs
 put tests/demo-test.sh 'exit "${DEMO_TEST_RC:-0}"'
+put tests/demo.test.mjs 'process.exitCode = Number(process.env.DEMO_NODE_TEST_RC ?? 0);'
 for skill in first second; do
   put "skills/$skill/evals/evals.json" \
     '{"evals":[{"id":1,"name":"n","prompt":"p","expected_output":"e","scenario":"s"}]}'
@@ -94,6 +95,7 @@ has '^::warning::.*first\.json' 'outdated in Actions'
 has '^::warning::.*second\.json' 'outdated in Actions'
 
 DEMO_TEST_RC=20 check fail 'a test exiting 20' agents
+DEMO_NODE_TEST_RC=1 check fail 'a failing node test' agents
 
 data broken
 check fail 'broken' agents
