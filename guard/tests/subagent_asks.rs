@@ -14,11 +14,12 @@ use common::{unique, Guard, Output};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 
-/// A directory holding `.claude/agent-guard.toml`, and `.git` so that it counts as a repo.
-struct Repo(PathBuf);
+/// A temporary directory, removed when the test ends, passed or failed.
+struct TempDir(PathBuf);
 
-impl Repo {
-    fn new(rules: &str) -> Self {
+impl TempDir {
+    /// Holds `.claude/agent-guard.toml`, and `.git` so that it counts as a repo.
+    fn repo(rules: &str) -> Self {
         let dir = std::env::temp_dir().join(format!("agent-guard-asks-{}", unique()));
         std::fs::create_dir_all(dir.join(".git")).unwrap();
         std::fs::create_dir_all(dir.join(".claude")).unwrap();
@@ -27,7 +28,7 @@ impl Repo {
     }
 }
 
-impl Drop for Repo {
+impl Drop for TempDir {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.0);
     }
@@ -84,7 +85,9 @@ fn asked_in_person_only(
         "{reason}"
     );
     assert!(
-        reason.contains("report the exact command to your caller"),
+        reason.contains(
+            "not another form of the same call, or report the exact command to your caller"
+        ),
         "{reason}"
     );
     for unwanted in
@@ -112,7 +115,7 @@ fn an_ephemeral_install() {
     asked_in_person_only(
         &guard,
         "install-ephemeral",
-        Some("Allow it only for one-shot scaffolding"),
+        Some("Allow it only for scaffolding that `npm create` can't do"),
         npx.clone(),
     );
     let out = call(&guard, Caller::Subagent, npx.0, &npx.1, npx.2);
@@ -131,7 +134,7 @@ fn going_around_the_merge_rules() {
 
 #[test]
 fn a_repo_ask_rule() {
-    let repo = Repo::new(
+    let repo = TempDir::repo(
         "[[rule]]\npattern = '^make deploy'\ndecision = \"ask\"\nreason = \"This deploys.\"\n",
     );
     asked_in_person_only(
@@ -144,7 +147,7 @@ fn a_repo_ask_rule() {
 
 #[test]
 fn a_malformed_repo_rules_file() {
-    let repo = Repo::new("[[rule]]\nnope = 1\n");
+    let repo = TempDir::repo("[[rule]]\nnope = 1\n");
     let cwd = repo.0.to_str().unwrap();
     let guard = Guard::new();
     asked_in_person_only(
@@ -162,9 +165,9 @@ fn a_malformed_repo_rules_file() {
 #[test]
 fn a_search_too_broad_to_check() {
     // Two nested repos and a `git` slower than the walk's time budget.
-    let root = std::env::temp_dir().join(format!("agent-guard-broad-{}", unique()));
+    let root = TempDir(std::env::temp_dir().join(format!("agent-guard-broad-{}", unique())));
     for name in ["a", "b"] {
-        std::fs::create_dir_all(root.join(name).join(".git")).unwrap();
+        std::fs::create_dir_all(root.0.join(name).join(".git")).unwrap();
     }
     let path = format!(
         "{}/tests/common/slow-git:{}",
@@ -172,7 +175,7 @@ fn a_search_too_broad_to_check() {
         std::env::var("PATH").unwrap()
     );
     let guard = Guard::new().with_env("PATH", &path);
-    let search = ("Grep", json!({ "pattern": "x", "path": root }), "/tmp");
+    let search = ("Grep", json!({ "pattern": "x", "path": root.0 }), "/tmp");
     asked_in_person_only(&guard, "held-out-read", None, search);
     let log = guard.log();
     assert!(
@@ -181,14 +184,13 @@ fn a_search_too_broad_to_check() {
             .all(|e| !e["message"].as_str().unwrap().contains("asked")),
         "{log:?}"
     );
-    std::fs::remove_dir_all(root).unwrap();
 }
 
 #[test]
 fn a_real_denial_wins_over_a_question() {
     let guard = Guard::new();
     // The ask is the earlier rule, so only picking the strictest first gets this right.
-    let repo = Repo::new(
+    let repo = TempDir::repo(
         "[[rule]]\npattern = '^make ship'\ndecision = \"deny\"\nreason = \"Never ship.\"\n",
     );
     let out = call(

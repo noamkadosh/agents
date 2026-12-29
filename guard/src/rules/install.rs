@@ -164,7 +164,9 @@ pub fn check(call: &Call) -> Option<Verdict> {
              Otherwise run the project's pinned dependency through `pnpm exec`, `yarn exec` or \
              `pnpm run`, adding it first with `--save-exact` if it is missing.",
         );
-        return Some(verdict.with_question("Allow it only for one-shot scaffolding."));
+        return Some(
+            verdict.with_question("Allow it only for scaffolding that `npm create` can't do."),
+        );
     }
     None
 }

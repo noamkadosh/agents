@@ -24,7 +24,7 @@ pub struct Verdict {
     pub unanswerable: bool,
     /// Whether a denial tells the agent to hand the user the command to run themselves. A rule
     /// turns it off where that would hand over protected data or contradict its own route, and
-    /// `evaluate` turns it off for read-only agents.
+    /// `evaluate` turns it off for read-only agents and for a refused question.
     pub user_override: bool,
 }
 
@@ -60,8 +60,8 @@ impl Verdict {
     pub fn refused_in_subagent(mut self) -> Self {
         self.decision = Decision::Deny;
         self.reason.push_str(
-            " Nobody can approve this in a subagent: use the alternative, or report the exact \
-             command to your caller.",
+            " Nobody can approve this in a subagent: use the alternative, not another \
+             form of the same call, or report the exact command to your caller.",
         );
         self.question = None;
         self.unanswerable = true;

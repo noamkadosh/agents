@@ -147,7 +147,7 @@
               "additionalProperties": false,
               "required": ["label", "appId", "claudeLink"],
               "properties": {
-                "label": { "$ref": "#/$defs/text", "description": "The session's own title cut to three words or fewer; a repeat of an earlier session's title in the same topic is numbered \"2\", \"3\"." },
+                "label": { "$ref": "#/$defs/text", "description": "The session's own title without a leading project name, cut to three words or fewer; a repeat of an earlier session's title in the same topic is numbered \"2\", \"3\"." },
                 "appId": { "oneOf": [{ "type": "null" }, { "type": "string", "pattern": "^local_" }] },
                 "claudeLink": { "oneOf": [{ "type": "null" }, { "type": "string", "pattern": "^claude://" }] }
               }

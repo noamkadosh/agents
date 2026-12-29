@@ -45,6 +45,7 @@ const RULES: &[(&str, Check)] = &[
 
 /// The strictest verdict wins: any deny beats any ask, so a repo rule can tighten a
 /// global ask but never loosen anything. Ties go to the earlier rule.
+/// An ask that wins in a subagent becomes a denial, since nobody is there to answer it.
 /// A read-only agent reports back, so no rule's denial offers it the command to hand over.
 pub fn evaluate(call: &Call) -> Option<Verdict> {
     let mut verdict = evaluate_with(call, RULES)?;
