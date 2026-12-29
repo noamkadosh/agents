@@ -74,4 +74,12 @@ The self-test is now three files, `.github/check-self-test.sh` (`bin/check`), `c
 
 ## Amendment, 2026-12-28: a stale eval baseline alone lets a subagent stop
 
+Superseded by the amendment of 2026-12-29.
+
 A stale eval baseline fails `bin/check` until the main session runs the paid eval gate, so a subagent that changed a skill's cases could never show a green run. After a full run in which that is the only failure, `bin/check` now writes the tree hash to `check-eval-due` in the worktree's git dir, and `subagent-stop` accepts it like the green stamp. `bin/check` still exits non-zero and writes no green stamp, so what may merge does not change. The next full run drops the record first.
+
+## Amendment, 2026-12-29: an outdated eval baseline only warns (#28)
+
+Skill evals now run daily on `main` ([ADR 23](0023-skill-evals-run-daily-on-main.md)), so a PR cannot be asked to refresh a baseline. When `validate` finds only outdated (stale) baselines, the `agents` job of `bin/check` prints them and passes, and in GitHub Actions adds a warning annotation naming them. Broken eval data still fails, and `validate` keeps its exit codes. A full run with only outdated baselines writes the green stamp.
+
+`bin/check` no longer writes `check-eval-due`, and a full run removes one left behind. `subagent-stop` still accepts the record until a later part of #28 removes that code.

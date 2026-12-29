@@ -3,8 +3,9 @@
 # Usage: bin/check [job...]
 #   job...    run just those jobs; never writes the green stamp
 #   (none)    run every job, serially; on exit 0 write the green stamp (the tree hash agent-guard's
-#             done gate compares against). If a stale eval baseline is all that fails, record the tree
-#             hash as eval-due instead: still red, but agent-guard lets a subagent stop on it
+#             done gate compares against)
+# An outdated eval baseline is only a warning: the agents job passes and names it. Broken eval data
+# fails.
 # Exit code is the verdict. Jobs queue on a machine-wide flock and run capped.
 set -euo pipefail
 shopt -s inherit_errexit
@@ -117,7 +118,7 @@ job_clippy() {
 }
 
 # Every other test git would commit, the check for outside text inside commands, and last the free
-# check of the eval data, so its exit code means everything before it passed. Files under a skill's or
+# check of the eval data. Its exit 20 (only outdated baselines, ADR 6) passes with a warning. Files under a skill's or
 # an agent's evals/ are eval fixtures. A test-like file that no job runs fails.
 job_agents() {
   local f files tests=() stray=()
@@ -136,9 +137,8 @@ job_agents() {
   done
   [ "${#stray[@]}" -eq 0 ] || { printf 'no job runs this test: %s\n' "${stray[@]}" >&2; return 1; }
   [ "${#tests[@]}" -gt 0 ] || { echo "no tests found" >&2; return 1; }
-  # Exit 1, so that neither can pass for the eval data check.
-  bash lint-rules/markdown/check-inline-text-test.sh || return 1
-  bash lint-rules/markdown/check-inline-text.sh || return 1
+  bash lint-rules/markdown/check-inline-text-test.sh
+  bash lint-rules/markdown/check-inline-text.sh
   # shellcheck disable=SC2016 # the single-quoted script expands in the inner bash
   tools agents-tools bash -euo pipefail -O inherit_errexit -c '
     node_tests=()
@@ -150,7 +150,16 @@ job_agents() {
     done
     # With no arguments node would search the whole tree itself.
     [ "${#node_tests[@]}" -eq 0 ] || node --test "${node_tests[@]}" || exit 1
-    node evals/run.mjs validate
+    rc=0
+    out=$(node evals/run.mjs validate 2>&1) || rc=$?
+    printf "%s\n" "$out"
+    # 20 is EXIT.STALE_BASELINE in evals/config.mjs. Read here, so that no other command can pass by it.
+    [ "$rc" -eq 20 ] || exit "$rc"
+    echo "bin/check: warning: outdated eval baseline, not a failure" >&2
+    if [ "${GITHUB_ACTIONS-}" = true ]; then
+      names=$(printf "%s\n" "$out" | sed -n "s/\.json: .*/.json/p" | sort -u | tr "\n" " ")
+      echo "::warning::outdated eval baseline: $names"
+    fi
   ' _ "${tests[@]}"
 }
 
@@ -166,15 +175,11 @@ if [ "${1-}" = --body ]; then
   exit
 fi
 
-# EXIT.STALE_BASELINE in evals/config.mjs: the validator found only stale eval baselines.
-stale_baseline=20
-
 full=false
 if [ "$#" -eq 0 ]; then
   full=true
-  # Dropped up front, so that no way this run can end leaves an earlier run's record.
-  eval_due=$(git rev-parse --absolute-git-dir)/check-eval-due
-  rm -f "$eval_due"
+  # agent-guard's done gate still accepts this record, so one an older bin/check left must go (ADR 6).
+  rm -f "$(git rev-parse --absolute-git-dir)/check-eval-due"
   mapfile -t jobs < <(valid_jobs)
   before=$(tree_hash) || { echo "bin/check: could not hash the tree" >&2; exit 2; }
 else
@@ -190,14 +195,12 @@ fi
 # Nix exits 1 on Ctrl-C, like a failed job, and the next one would start.
 trap 'exit 130' INT
 failed=()
-agents_rc=0
 for job in "${jobs[@]}"; do
   echo "==> bin/check $job" >&2
   rc=0
   # A fresh process: bash ignores errexit in everything called under `||`, even if set again.
   (flock 9 && bash "$repo/bin/check" --body "$job") 9>"$lock" || rc=$?
   [ "$rc" -eq 0 ] || { echo "bin/check: job '$job' failed" >&2; failed+=("$job"); }
-  [ "$job" != agents ] || agents_rc=$rc
 done
 
 if "$full"; then
@@ -205,10 +208,6 @@ if "$full"; then
 fi
 if [ "${#failed[@]}" -gt 0 ]; then
   echo "bin/check: failed: ${failed[*]}" >&2
-  if "$full" && [ "${failed[*]}" = agents ] && [ "$agents_rc" -eq "$stale_baseline" ] && [ "$after" = "$before" ]; then
-    printf '%s\n' "$before" >"$eval_due"
-    echo "bin/check: only a stale eval baseline failed (eval gate due); recorded, not green" >&2
-  fi
   exit 1
 fi
 
