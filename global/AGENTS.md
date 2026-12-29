@@ -16,6 +16,7 @@ lockfile. Ask about intent, tradeoffs and genuine ambiguity, never about facts o
 3. **`rg`** for content, **`fd`** for filenames: config, logs, and languages the others don't parse.
 4. **Read**, then **Bash** for what the above can't express.
 
+- **Spawn `scout`** for 5+ lookups, or when 1-2 searches miss.
 - **Read ranges, not whole files**, even when you already have the path. Feed line numbers from
   `rg -n` or `ast-grep --json` into `offset`/`limit`; with no prior search, run `wc -l` first.
 - A range can miss the comment that explains the code: add `-B 15` to `ast-grep`, and read a file's
@@ -129,10 +130,10 @@ merging stay theirs.
 `developer` implements one subtask, `debugger` hunts an unknown cause, `reviewer` reads a diff,
 `secretary` owns the daily brief, `inbox-reader` reads mail and calendar. Each pins its model, effort
 and tools. Use `general-purpose` only for a tool none of them has, and name it. There, pick the model:
-`haiku` to locate or extract, `sonnet` for most work, the parent's only for the same judgment.
+`haiku` to extract, `sonnet` for most work, the parent's only for the same judgment.
 
-- Delegate when the answer spans many files but only the conclusion matters. Brief it: what you need
-  to know, which sources first, how detailed.
+- Delegate when the answer spans many files but only the conclusion matters. Brief it: the
+  question, first sources, how detailed.
 - **Subagents cannot resume.** Keep them short. Give a long one a scratchpad to append to and read
   first, a budget of ~150 turns, and a handoff at a verified commit. More than that is two subtasks.
 
