@@ -28,7 +28,7 @@
 
 **Global skill**: a skill installed for every repo on a machine, the hand-authored ones from `skills/` or a pinned third-party set. The daily eval run covers the hand-authored ones in this repo.
 
-**Green stamp**: the working-tree hash (tracked files plus untracked, non-ignored ones) a full `bin/check` writes into the worktree's git dir when it exits 0. The done-gate compares against it, and also accepts the **eval-due record**, the same hash written when a stale eval baseline is all a full run fails on; a partial `bin/check <job>` writes neither.
+**Green stamp**: the working-tree hash (tracked files plus untracked, non-ignored ones) a full `bin/check` writes into the worktree's git dir when it exits 0. The done-gate compares against it; a partial `bin/check <job>` writes none. It also still accepts the **eval-due record**, the same hash in a second file, which `bin/check` here no longer writes.
 
 **Held-out case**: an eval case kept out of normal iteration, so a skill or agent is not tuned to it; only the daily eval run, an eval gate and baselines run it.
 
