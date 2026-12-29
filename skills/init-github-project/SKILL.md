@@ -67,7 +67,8 @@ The repo **has a `ci` check** when a check run named exactly `ci` appears on the
 commit of the default branch or of one of the last few merged or open PRs
 (`gh api repos/{owner}/{repo}/commits/<sha>/check-runs --jq '.check_runs[] | [.name, .app.id, .app.slug] | @tsv'`).
 `<ci-app-id>` is the `.app.id` of that check run: 15368 for GitHub Actions, another number when
-another CI App posts it. If more than one App posted a `ci`, ask which to require.
+another CI App posts it. If more than one App posted a `ci`, keep an existing
+pin that matches one of them, else ask which to require.
 GitHub can only require a check that has already run, so a workflow file with no run yet
 does not count, including one this run creates. With no `ci` check, there is no Required check
 row.
