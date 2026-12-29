@@ -62,8 +62,9 @@ outdated() {
   done
 }
 broken() { put evals/baselines/orphan.json '{}'; }
-data() { # data outdated|broken...
-  rm -f "$repo"/evals/baselines/*.json
+broken_case() { put skills/third/evals/evals.json '{'; }
+data() { # data outdated|broken|broken_case...
+  rm -rf "$repo"/evals/baselines/*.json "$repo/skills/third"
   local kind
   for kind in "$@"; do "$kind"; done
 }
@@ -85,6 +86,7 @@ data outdated
 check pass 'outdated only' agents
 has 'first\.json: cases hash differs' 'outdated only'
 has 'second\.json: cases hash differs' 'outdated only'
+has '^bin/check: warning: outdated eval baseline' 'outdated only'
 lacks '^::warning' 'outdated only, outside Actions'
 
 GITHUB_ACTIONS=true check pass 'outdated in Actions' agents
@@ -96,6 +98,10 @@ DEMO_TEST_RC=20 check fail 'a test exiting 20' agents
 data broken
 check fail 'broken' agents
 has 'orphan\.json' 'broken'
+
+data broken_case
+check fail 'broken case file' agents
+has 'third/evals/evals\.json' 'broken case file'
 
 data outdated broken
 GITHUB_ACTIONS=true check fail 'outdated and broken' agents

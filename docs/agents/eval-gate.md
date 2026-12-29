@@ -1,9 +1,12 @@
 # Skill evals in this repo
 
 **This repo has no eval gate: run none before a PR or after its fixes**, whatever the branch
-touches and whatever a workflow says about gates. Skill evals run daily on `main` instead
-([ADR 23](../adr/0023-skill-evals-run-daily-on-main.md)). Other repos keep their gate
-("Another repo", below). The runner and its commands are in `README.md` ("Skill evals").
+touches and whatever a workflow says about gates. Other repos keep their gate ("Another repo",
+below). The runner and its commands are in `README.md` ("Skill evals").
+
+A daily run on `main` is decided ([ADR 23](../adr/0023-skill-evals-run-daily-on-main.md)) but not
+built yet: it comes with later parts of #28. Until then `main` is measured only by hand, when the
+user asks, so never tell the user that a daily run will catch something.
 
 ## On a PR
 
@@ -33,7 +36,7 @@ node evals/run.mjs report "$OUT"
 
 ## Measuring `main` by hand
 
-Only when the user asks. This is a stopgap: it runs each skill 3 times (roughly $5-30 notional
+Only when the user asks. This stands in until the daily run is built: it runs each skill 3 times (roughly $5-30 notional
 each) and calls a mean below the baseline's minimum a regression.
 
 In a checkout with nothing uncommitted or untracked, at `origin/main` after a fetch:
@@ -44,14 +47,15 @@ node evals/run.mjs gate "$OUT" --base <last-measured-commit> --auto-targeted
 ```
 
 Nothing records the last measured commit: ask the user for it, and tell them which commit you
-measured. `--auto-targeted` runs only the skills and agents edited since then; `gate.md` lists
+measured. A baseline's `commit` field is a hint to offer them: it dates the baseline, not the last
+measurement, and may be missing from `main`. `--auto-targeted` runs only the skills and agents edited since then; `gate.md` lists
 the affected ones it did not run. An edit to `global/AGENTS.md` reaches every skill and agent,
 and this command does not measure that reach. Doing so takes `--confirm-full` in place of
 `--auto-targeted` (a little over $200): ask first.
 
 | Exit | Meaning | Do |
 | --- | --- | --- |
-| 0 | Passed, or a regression was overridden | Move baselines, below |
+| 0 | Passed, nothing was edited so nothing ran, or a regression was overridden | Move baselines, below |
 | 1 | Regression, or a skill or agent missing graded runs (`incomplete`) | Stop. Regression: below. Incomplete: offer a rerun; an override does not cover it |
 | 2 | Usage error (bad `--base`, bad arguments) | Fix the command |
 | 3 | Only `global/AGENTS.md` calls for a run; nothing ran | Ask the user |
@@ -60,7 +64,9 @@ and this command does not measure that reach. Doing so takes `--confirm-full` in
 ### Move baselines
 
 A baseline moves only for new or edited cases, a new skill or agent, or a drop the user accepts.
-The `refresh` list in `gate.md` also names improvements: leave those.
+The `refresh` list in `gate.md` also names improvements: leave those. A `cases changed` verdict
+compares no scores, so before moving that baseline, show the user its old pass rate (in the baseline
+file) and the new one.
 
 ```sh
 node evals/run.mjs baseline "$OUT" <name> [<name> ...]

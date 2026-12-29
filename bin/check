@@ -118,8 +118,9 @@ job_clippy() {
 }
 
 # Every other test git would commit, the check for outside text inside commands, and last the free
-# check of the eval data. Its exit 20 (only outdated baselines, ADR 6) passes with a warning. Files under a skill's or
-# an agent's evals/ are eval fixtures. A test-like file that no job runs fails.
+# check of the eval data. Its exit 20 (only outdated baselines, ADR 6) passes with a warning.
+# Files under a skill's or an agent's evals/ are eval fixtures. A test-like file that no job runs
+# fails.
 job_agents() {
   local f files tests=() stray=()
   local test_like='(^|/)(tests?/.*|test[-_][^/]*|([^/]*[-_.])?(test|spec))\.([cm]?[jt]s|[jt]sx|sh|py|rs)$'
@@ -144,12 +145,12 @@ job_agents() {
     node_tests=()
     for f in "$@"; do
       case "$f" in
-        *.sh) bash "$f" || exit 1 ;;
+        *.sh) bash "$f" ;;
         *) node_tests+=("$f") ;;
       esac
     done
     # With no arguments node would search the whole tree itself.
-    [ "${#node_tests[@]}" -eq 0 ] || node --test "${node_tests[@]}" || exit 1
+    [ "${#node_tests[@]}" -eq 0 ] || node --test "${node_tests[@]}"
     rc=0
     out=$(node evals/run.mjs validate 2>&1) || rc=$?
     printf "%s\n" "$out"

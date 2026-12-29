@@ -113,4 +113,6 @@ The `merge-gate` rule asks before an agent merges or approves a PR, posts `agent
 
 ## Update 2026-12-28
 
+`bin/check` no longer writes the record below: see [ADR 6's amendment of 2026-12-29](0006-verify-contract-bin-check-and-check-fast.md).
+
 The done-gate now takes one expected failure, a stale eval baseline, which supersedes "The done-gate takes no expected failures" (2026-12-25). It is not the one dropped then: the hook takes it from `bin/check`'s own record, never from what a brief says, and `bin/check` writes that record only after a full run in which nothing else failed. Nor can the subagent fix it, since the refresh is a paid run of the main session. `bin/check` stays red. See [ADR 6's amendment of 2026-12-28](0006-verify-contract-bin-check-and-check-fast.md).

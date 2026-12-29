@@ -80,6 +80,6 @@ A stale eval baseline fails `bin/check` until the main session runs the paid eva
 
 ## Amendment, 2026-12-29: an outdated eval baseline only warns (#28)
 
-Skill evals now run daily on `main` ([ADR 23](0023-skill-evals-run-daily-on-main.md)), so a PR cannot be asked to refresh a baseline. When `validate` finds only outdated (stale) baselines, the `agents` job of `bin/check` prints them and passes, and in GitHub Actions adds a warning annotation naming them. Broken eval data still fails, and `validate` keeps its exit codes. A full run with only outdated baselines writes the green stamp.
+[ADR 23](0023-skill-evals-run-daily-on-main.md) moves skill evals from each PR to a daily run on `main`, so a PR cannot be asked to refresh a baseline. That run is not built yet (it comes with later parts of #28); until then `main` is measured only by hand, when the user asks. When `validate` finds only outdated (stale) baselines, the `agents` job of `bin/check` prints them and passes, and in GitHub Actions adds a warning annotation naming them. Broken eval data still fails, and `validate` keeps its exit codes. A full run with only outdated baselines writes the green stamp.
 
 `bin/check` no longer writes `check-eval-due`, and a full run removes one left behind. `subagent-stop` still accepts the record until a later part of #28 removes that code.

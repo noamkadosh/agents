@@ -34,7 +34,8 @@ The five canonical triage roles use their default label names. See `docs/agents/
 ### No eval gate
 
 This repo has no eval gate before a PR or after its fixes, and agents must not run one, whatever
-files the branch touches. `docs/agents/eval-gate.md` says what to do instead.
+files the branch touches. Read `docs/agents/eval-gate.md` before you add or edit eval cases, on an
+outdated baseline warning, to measure `main`, on a regression, or to read eval output.
 
 ### Domain docs
 
