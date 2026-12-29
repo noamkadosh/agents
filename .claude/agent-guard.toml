@@ -1,19 +1,27 @@
 # Per-repo rules for the agent guard (a PreToolUse hook on Bash). Each rule's `pattern` is a
 # regex matched against every normalised command segment. A repo file can only add restrictions,
 # never loosen a global rule. `decision` is "deny" (blocked) or "ask" (user confirms).
+# Two fields are optional. `after_wrappers = true` matches the command behind `sudo`, `env`,
+# assignments, `bash -c` and the like instead of the command as written. `except` is a second
+# regex: a command that matches it too is left alone by that rule.
 # Uncomment and adapt; delete what does not apply.
 
+# `bash -n` only checks the script's syntax.
 # [[rule]]
-# pattern = '^(\./)?deploy(\.sh)?\b'
+# pattern = '^((ba|z)?sh\s(-\S+\s)*)?(\S*/)?deploy(\.sh)?(\s|$)'
+# except = '^(ba|z)?sh\s-n\s'
+# after_wrappers = true
 # decision = "deny"
 # reason = "Deploys are run by the operator, not an agent."
 
 # [[rule]]
-# pattern = '^terraform apply\b'
+# pattern = '^terraform\s(-\S+\s)*apply\b'
+# after_wrappers = true
 # decision = "ask"
 # reason = "terraform apply changes live infrastructure."
 
 # [[rule]]
-# pattern = '^kubectl\b.*(--context[ =]prod|-n[ =]prod)'
+# pattern = '^kubectl\b.*\s(--context|--namespace|-n)[ =]?prod(\s|$)'
+# after_wrappers = true
 # decision = "ask"
 # reason = "This targets the production cluster."
