@@ -6,23 +6,24 @@
 # regex: a command that matches it too is left alone by that rule.
 # Uncomment and adapt; delete what does not apply.
 
-# `bash -n` only checks the script's syntax.
+# Matches `deploy`, `deploy.sh` and names such as `deploy-prod.sh` or `deploy/run.sh`, run directly
+# or through a shell. `except` spares `deploy-docs` and a syntax check (`bash -n`).
 # [[rule]]
-# pattern = '^((ba|z)?sh\s(-\S+\s)*)?(\S*/)?deploy(\.sh)?([\s<>]|$)'
-# except = '^(ba|z)?sh\s-n\s'
+# pattern = '^((\S*/)?((ba|z|da)?sh|source|\.)\s(-\S*o\s\S+\s|-\S+\s)*)?(\S*/)?deploy([-_.:/]\S*)?([\s<>]|$)'
+# except = '^(\S*/)?(ba|z|da)?sh\s(-\S+\s)*-[a-z]*n[a-z]*\s|^((\S*/)?(ba|z|da)?sh\s)?(\S*/)?deploy-docs\b'
 # after_wrappers = true
 # decision = "deny"
 # reason = "Deploys are run by the operator, not an agent."
 
 # [[rule]]
-# pattern = '^terraform\s(-\S+\s)*apply\b'
+# pattern = '^(\S*/)?terraform\s(-\S+\s)*apply\b'
 # after_wrappers = true
 # decision = "ask"
 # reason = "terraform apply changes live infrastructure."
 
 # Matches `prod`, `production` and names such as `prod-us`, not `product`.
 # [[rule]]
-# pattern = '^kubectl\b.*\s(--context|--namespace|-n)[ =]?prod(uction)?([-_.]\S*)?([\s<>]|$)'
+# pattern = '^(\S*/)?kubectl\b.*\s(--context|--namespace|-n)[ =]?prod(uction)?([-_.]\S*)?([\s<>]|$)'
 # after_wrappers = true
 # decision = "ask"
 # reason = "This targets the production cluster."
