@@ -157,13 +157,14 @@ pub fn check(call: &Call) -> Option<Verdict> {
         ));
     }
     if segments.iter().any(|s| runs(s, is_ephemeral)) {
-        return Some(Verdict::ask(
+        let verdict = Verdict::ask(
             "install-ephemeral",
             "`npx`, `npm exec`, `pnpx`, `pnpm dlx`, `yarn dlx`, `bunx` and `bun x` bypass the \
-             lockfile and resolve uncontrolled versions; allow only for one-shot scaffolding. \
+             lockfile and resolve uncontrolled versions. Scaffold with `npm create` or `npm init`. \
              Otherwise run the project's pinned dependency through `pnpm exec`, `yarn exec` or \
              `pnpm run`, adding it first with `--save-exact` if it is missing.",
-        ));
+        );
+        return Some(verdict.with_question("Allow it only for one-shot scaffolding."));
     }
     None
 }

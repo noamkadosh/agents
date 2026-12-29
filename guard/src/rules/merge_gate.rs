@@ -62,13 +62,14 @@ pub fn check(call: &Call) -> Option<Verdict> {
         }
         Act::Rules => "This would change the repo's merge rules or settings.",
     };
-    Some(Verdict::ask(
+    let verdict = Verdict::ask(
         "merge-gate",
         format!(
             "{would} The normal way: switch on auto-merge with `pr-loop`, and the user approves \
-             the PR on GitHub, which then merges it. Allow it?"
+             the PR on GitHub, which then merges it."
         ),
-    ))
+    );
+    Some(verdict.with_question("Allow it?"))
 }
 
 fn judge(seg: &Segment) -> Option<Act> {

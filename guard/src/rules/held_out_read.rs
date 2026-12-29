@@ -412,7 +412,7 @@ pub fn check(call: &Call) -> Option<Verdict> {
                         log::warn_coded(
                             "held-out-search-too-broad",
                             &format!(
-                                "held-out-read: search under {} too broad to check in time; asked",
+                                "held-out-read: search under {} too broad to check in time",
                                 root.display()
                             ),
                         );

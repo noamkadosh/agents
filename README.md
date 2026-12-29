@@ -152,12 +152,15 @@ with a reason ending in a block id, and logs each refusal to `$XDG_STATE_HOME/ag
 `agent-guard fp <id> [note]` marks a false positive, and `agent-guard fixed <rule>` marks that
 rule's false positives on the blocks logged so far as fixed, including ones marked later (the rule
 must have a logged block). `agent-guard report`
-counts blocks, open and fixed false positives per rule. A denial also tells the agent to hand the
-user the command to run themselves, except for mail and held-out reads, the secret scan,
-Serena calls and read-only agents. Internal errors allow the call, with one exception: the guard
-stops at 256 MB of memory. A call it cannot judge within that is denied under the rule
-`memory-limit`, while the check after an edit and the done-gate allow and log a warning under that
-code.
+counts blocks, open and fixed false positives per rule. Only the main session is asked. A subagent
+(a call with an `agent_id`) has nobody to answer it, so whatever would be a question is a denial
+under the same rule, which tells it to use the alternative or report the command to its caller.
+`agent_type` alone, as in a session started with `--agent`, still asks. A denial also tells the
+agent to hand the user the command to run themselves, except for mail and held-out reads, the secret
+scan, Serena calls, subagents refused in place of a question, and read-only agents. Internal errors
+allow the call, with one exception: the guard stops at 256 MB of memory. A call it cannot judge
+within that is denied under the rule `memory-limit`, while the check after an edit and the done-gate
+allow and log a warning under that code.
 The `merge-gate` rule, in every repo, asks before an agent goes around the merge rules (ADR 22):
 `gh pr merge` other than `--disable-auto` (`--auto` and `--admin` too), an approval,
 posting the `agent-review` check or status, and writing rulesets, branch protection or merge
@@ -236,7 +239,7 @@ Each `[[rule]]` has a `pattern`, a `decision` (`deny` or `ask`) and a `reason`, 
 
 A `pattern` or `except` that is no valid regex, a field of the wrong type or an unknown field asks.
 So deploy a guard that knows a new field before any rule file uses it: an older one asks on every
-call in that repo.
+call in that repo, and denies a subagent's.
 
 A rule is one module in `guard/src/rules/` exposing `check(&Call) -> Option<Verdict>`,
 registered in `rules/mod.rs`, with fixture rows in `guard/tests/`. What two rules share is a
@@ -251,9 +254,10 @@ when nothing could be compared, as when a build failed on every command:
 agent-guard compare ./old/agent-guard target/debug/agent-guard --cwd ~/Developer/homelab
 ```
 
-The rules file of `--cwd` applies to the builds; `--agent TYPE` judges as that subagent. Each
-guard process is capped at 512 MB and 5 s, and `--jobs` (default 2) bounds how many run at once.
-Where `ulimit -v` cannot set that cap (macOS) it exits 2 rather than run uncapped.
+The rules file of `--cwd` applies to the builds; `--agent TYPE` judges as that subagent, so a
+question shows as a denial. Each guard process is capped at 512 MB and 5 s, and `--jobs` (default 2)
+bounds how many run at once. Where `ulimit -v` cannot set that cap (macOS) it exits 2 rather than
+run uncapped.
 
 `--cwd` and `--plan none|pending|approved` cover both builds when given once, and the old then the
 new one when given twice, so two checkouts compare two versions of a rule file. `--plan` (default

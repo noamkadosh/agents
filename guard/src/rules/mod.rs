@@ -47,7 +47,12 @@ const RULES: &[(&str, Check)] = &[
 /// global ask but never loosen anything. Ties go to the earlier rule.
 /// A read-only agent reports back, so no rule's denial offers it the command to hand over.
 pub fn evaluate(call: &Call) -> Option<Verdict> {
-    let verdict = evaluate_with(call, RULES)?;
+    let mut verdict = evaluate_with(call, RULES)?;
+    // Only the winner is converted, so that a later rule's own denial is still the one shown.
+    // `agent_type` won't do as the signal: a main session started with `--agent` has it too.
+    if verdict.decision == Decision::Ask && call.agent_id.is_some() {
+        verdict = verdict.refused_in_subagent();
+    }
     Some(if readonly_bash::is_read_only(call) {
         verdict.without_user_override()
     } else {

@@ -173,6 +173,17 @@ fn a_long_command_is_cut_at_160_characters_unless_full() {
     assert!(out.contains(&format!("allow → ask git  {long}\n")), "{out}");
 }
 
+#[test]
+fn an_agents_replay_is_refused_what_the_main_session_is_asked() {
+    let real = format!("exec '{}' \"$@\"", env!("CARGO_BIN_EXE_agent-guard"));
+    let command = ["npx create-foo"];
+    let (_, out) = compare_beside("asked", "true", &real, &command, &[], None);
+    assert!(out.contains("allow → ask install-ephemeral  "), "{out}");
+    let flags = ["--agent", "developer"];
+    let (_, out) = compare_beside("refused", "true", &real, &command, &flags, None);
+    assert!(out.contains("allow → deny install-ephemeral  "), "{out}");
+}
+
 /// Two repos on a branch, for replays through the real guard, which is also the scratch `HOME`.
 struct Repos(PathBuf);
 

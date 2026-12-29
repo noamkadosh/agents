@@ -142,6 +142,9 @@ pub fn record(verdict: &Verdict, call: Option<&Context>, subject: &str) -> Strin
         ""
     };
     let advice = match verdict.decision {
+        Decision::Deny if verdict.unanswerable => {
+            format!("If this denial is wrong, run `agent-guard fp {id}` and tell your caller.")
+        }
         // Its reason asks for the call in another form.
         Decision::Deny if verdict.rule == cap::RULE => {
             format!("If this denial is wrong, run `agent-guard fp {id}` and ask the user.")
@@ -151,12 +154,16 @@ pub fn record(verdict: &Verdict, call: Option<&Context>, subject: &str) -> Strin
         ),
         Decision::Ask => format!("if this is wrong, run `agent-guard fp {id}`"),
     };
+    let question = verdict
+        .question
+        .map(|q| format!(" {q}"))
+        .unwrap_or_default();
     json!({
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": verdict.decision.as_str(),
             "permissionDecisionReason": format!(
-                "{} [agent-guard {}: block {id}; {advice}]",
+                "{}{question} [agent-guard {}: block {id}; {advice}]",
                 verdict.reason, verdict.rule
             ),
         }
