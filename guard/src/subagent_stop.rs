@@ -101,7 +101,8 @@ fn block_reason(roots: &[PathBuf]) -> String {
     format!(
         "bin/check has not passed on the current tree of {each}{}. Run `bin/check` {there} and \
         fix what fails. A run records the tree when it is green, or when a stale eval baseline, not \
-        yours to edit, is all that fails; you may finish once {all} such a record.",
+        yours to edit, is all that fails; you may finish once {all} such a record. If your brief \
+        leaves `bin/check` to the main session, you may finish by saying so.",
         names.join(", ")
     )
 }

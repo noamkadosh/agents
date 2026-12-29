@@ -116,6 +116,9 @@ fn stop(repo: &Repo, active: bool) -> common::Output {
     Guard::new().run(&["subagent-stop"], &event.to_string())
 }
 
+const BRIEF: &str = "If your brief leaves `bin/check` to the main session, you may finish by \
+                     saying so.";
+
 fn assert_blocks(out: &common::Output) {
     let v: Value = serde_json::from_str(&out.stdout).expect("block JSON");
     assert_eq!(v["decision"], "block");
@@ -462,6 +465,7 @@ fn assert_blocks_on(out: &common::Output, repo: &Repo) {
     let real = repo.root.canonicalize().unwrap();
     let named = format!("tree of {}. Run", real.display());
     assert!(v["reason"].as_str().unwrap().contains(&named), "{v}");
+    assert!(v["reason"].as_str().unwrap().contains(BRIEF), "{v}");
 }
 
 #[test]

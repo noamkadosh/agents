@@ -186,6 +186,7 @@ fn every_unchecked_repo_is_named_in_the_one_block() {
         let reason = v["reason"].as_str().unwrap();
         assert!(reason.contains(real.to_str().unwrap()), "{reason}");
     }
+    assert!(v["reason"].as_str().unwrap().contains(BRIEF), "{v}");
 }
 
 const ADD_IN_D: &str = "git worktree add -q $D/wt && cd $D/wt && sed -i s/a/b/ a.txt && \

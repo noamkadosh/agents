@@ -199,8 +199,9 @@ and the call goes ahead.
 The done-gate (`agent-guard subagent-stop`, ADR 6) holds `developer` and `debugger` to a green
 `bin/check`, or one that fails only on a stale eval baseline, in every repo they wrote to, including
 the common shell writes (ADR 6 lists those it misses), and in the session's repo when no write is
-found. A write in a removed worktree only logs a warning, if no other repo is left to check. A script on an interpreter's input counts only when
-nothing else does.
+found. It sends an agent back once, and its message says that one whose brief leaves `bin/check` to
+the main session may finish by saying so. A write in a removed worktree only logs a warning, if no
+other repo is left to check. A script on an interpreter's input counts only when nothing else does.
 
 A heredoc body is data to the rules unless the command it is written on, or a later one in that
 pipeline, is a shell that may read it. An unquoted body still has its `$(…)` and backticks
