@@ -53,7 +53,7 @@ differ:
 | Branches | `delete_branch_on_merge` true |
 | Ruleset | an active branch ruleset on `~DEFAULT_BRANCH` with rules `deletion` and `non_fast_forward` and no bypass actors, so the rules bind admins and the agents acting as them too |
 | Verify contract and starter rules | only when absent: one row per `create` and `append` line of `scaffold.sh plan`, the files under `lint-rules/` sharing one. Read [`verify-contract.md`](verify-contract.md) before running it |
-| Required check | only when the repo **has a `ci` check**: a `required_status_checks` rule requiring `ci` in that ruleset |
+| Required check | only when the repo **has a `ci` check**: a `required_status_checks` rule in that ruleset requiring `ci` with `integration_id` `<ci-app-id>`. A `ci` already required with no `integration_id`, or another App's, differs: any App could post an unpinned one |
 
 Then read [`merge-rules.md`](merge-rules.md), on every run: add its rows where the repo
 qualifies, and say why where it doesn't. Only those rows touch `allow_auto_merge`.
@@ -65,7 +65,9 @@ satisfies the Ruleset row. One with bypass actors differs only in that.
 
 The repo **has a `ci` check** when a check run named exactly `ci` appears on the head
 commit of the default branch or of one of the last few merged or open PRs
-(`gh api repos/{owner}/{repo}/commits/<sha>/check-runs --jq '.check_runs[].name'`).
+(`gh api repos/{owner}/{repo}/commits/<sha>/check-runs --jq '.check_runs[] | [.name, .app.id, .app.slug] | @tsv'`).
+`<ci-app-id>` is the `.app.id` of that check run: 15368 for GitHub Actions, another number when
+another CI App posts it. If more than one App posted a `ci`, ask which to require.
 GitHub can only require a check that has already run, so a workflow file with no run yet
 does not count, including one this run creates. With no `ci` check, there is no Required check
 row.
@@ -113,12 +115,13 @@ EOF
 
 ```json
 , {"type": "required_status_checks", "parameters": {"strict_required_status_checks_policy": false,
-   "required_status_checks": [{"context": "ci"}]}}
+   "required_status_checks": [{"context": "ci", "integration_id": <ci-app-id>}]}}
 ```
 
 When a ruleset already covers the default branch, change it in place instead: `GET` it, set
-`bypass_actors` to `[]`, add the missing rules and required checks, loosen nothing, and `PUT`
-the whole ruleset back to `repos/{owner}/{repo}/rulesets/<id>`.
+`bypass_actors` to `[]`, add the missing rules and required checks, set `integration_id` on the
+existing `ci` entry when the Required check row is present, loosen nothing, and `PUT` the whole
+ruleset back to `repos/{owner}/{repo}/rulesets/<id>`.
 
 Run only the commands for rows in the table (`gh label edit` for a `needs-grilling` that exists
 but differs), then edit `triage-labels.md` and

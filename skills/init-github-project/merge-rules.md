@@ -55,8 +55,8 @@ The approval rule goes in the ruleset's `rules`:
 ```
 
 The review check is `{"context": "agent-review", "integration_id": 6382191}`, added beside
-`ci` in the `required_status_checks` list. Write `CODEOWNERS` with the other files. Switch
-auto-merge on last, only after re-reading the ruleset shows the two rules:
+`ci`, which keeps the `integration_id` `SKILL.md` gives it, in the `required_status_checks`
+list. Write `CODEOWNERS` with the other files. Switch auto-merge on last, only after re-reading the ruleset shows the two rules:
 
 ```bash
 gh api --method PATCH repos/{owner}/{repo} -F allow_auto_merge=true
