@@ -15,7 +15,7 @@ user asks, so never tell the user that a daily run will catch something.
 - **Outdated baseline** (exit 20): expected after editing cases. `bin/check` passes and CI warns.
   Nothing is due: leave the baseline as it is in a skill PR.
 - **Broken eval data** (exit 4): fails CI. Fix it.
-- Never edit a baseline by hand.
+- Never edit a baseline by hand. When you delete a skill, an agent or its evals, delete its baseline too.
 
 ## New or edited cases
 
@@ -47,9 +47,8 @@ node evals/run.mjs gate "$OUT" --base <last-measured-commit> --auto-targeted
 ```
 
 Nothing records the last measured commit: ask the user for it, and tell them which commit you
-measured. As a hint, offer the commit that last moved a baseline
-(`git log -1 --format=%H -- evals/baselines/<name>.json`), not the file's own `commit` field, which
-is often missing from `main`.
+measured. Don't work one out from the baselines: edits merged before a baseline moved may never have
+been measured, and the gate would skip them without a word.
 
 `--auto-targeted` runs only the skills and agents edited since then; `gate.md` lists the affected
 ones it did not run. An edit to `global/AGENTS.md` reaches every skill and agent, and this command

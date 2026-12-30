@@ -6,7 +6,7 @@
 - Amended: 2026-12-22, [ADR 12](0012-project-skills-use-the-same-eval-gate.md) widens the gate to project skills in any repo.
 - Amended: 2026-12-22 (#1021), see [Amendment](#amendment-2026-12-22-agent-definitions-have-their-own-cases).
 - Amended: 2026-12-23 (#1030): the gate also runs once more after the last fix on an open PR, if a fix touched what it covers, and not after each fix.
-- Amended: 2026-12-29 (#28): [ADR 23](0023-skill-evals-run-daily-on-main.md) replaces the gate before each PR in this repo with a daily run on `main`, and changes the number of runs and when a baseline moves.
+- Amended: 2026-12-29 (#28): [ADR 23](0023-skill-evals-run-daily-on-main.md) replaces the gate before each PR in this repo with a daily run on `main`, and changes the number of runs, what counts as a regression and when a baseline moves.
 
 ## Context
 

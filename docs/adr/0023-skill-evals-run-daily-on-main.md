@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-29
-- Context: #28. Amends [ADR 4](0004-skill-evals-gate-locally-against-tracked-baselines.md): when evals run, how many runs, and when a baseline moves. [ADR 12](0012-project-skills-use-the-same-eval-gate.md) still holds for project skills.
+- Context: #28. Amends [ADR 4](0004-skill-evals-gate-locally-against-tracked-baselines.md): when evals run, how many runs, what counts as a regression, and when a baseline moves. [ADR 12](0012-project-skills-use-the-same-eval-gate.md) still holds for project skills.
 
 ## Context
 
