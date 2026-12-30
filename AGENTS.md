@@ -31,11 +31,11 @@ Issues live in this repo's GitHub Issues, worked with the `gh` CLI. See `docs/ag
 
 The five canonical triage roles use their default label names. See `docs/agents/triage-labels.md`.
 
-### Eval gate
+### No eval gate
 
-A branch that touches `skills/`, `global/AGENTS.md`, `agents/` or `evals/agents/` runs the skill eval
-gate once before its PR, and once after the last fix on the open PR if a fix touched what it covers.
-See `docs/agents/eval-gate.md`.
+This repo has no eval gate before a PR or after its fixes, and agents must not run one, whatever
+files the branch touches. Read `docs/agents/eval-gate.md` before you add or edit eval cases, on an
+outdated baseline warning, to measure `main`, on a regression, or to read eval output.
 
 ### Domain docs
 

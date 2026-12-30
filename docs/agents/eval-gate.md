@@ -1,112 +1,93 @@
-# Skill eval gate
+# Skill evals in this repo
 
-A local check that runs the skill and agent evals for what a branch changed and compares them
-with tracked baselines, once before the PR and once more after its last fix if a fix touched what it
-covers. The runner and its
-commands are in `README.md` ("Skill evals"); this page is the procedure to follow
-in this repo. Other repos use the installed `skill-evals` command ("Another repo", below).
+**This repo has no eval gate: run none before a PR or after its fixes**, whatever the branch
+touches and whatever a workflow says about gates. Other repos keep their gate ("Another repo",
+below). The runner and its commands are in `README.md` ("Skill evals").
 
-## When it applies
+A daily run on `main` is decided ([ADR 23](../adr/0023-skill-evals-run-daily-on-main.md)) but not
+built yet: it comes with later parts of #28. Until then `main` is measured only by hand, when the
+user asks, so never tell the user that a daily run will catch something.
 
-The branch touches the global agent setup: a skill folder under `skills/`,
-`global/AGENTS.md`, an agent definition under `agents/`, or an agent's cases
-under `evals/agents/`. Otherwise skip it silently. CI runs no eval session.
+## On a PR
 
-| Edited | Runs | Asks first |
-| --- | --- | --- |
-| A skill folder | That skill | No |
-| An agent definition or its cases, for an agent with cases | That agent | No |
-| An agent with no cases: its definition edited, or its cases just deleted | Nothing; named as not measured, does not block | No |
-| A definition another agent with cases delegates to (`scout`, for `reviewer`) | As above; an agent using it that does not run is named, and is neither selected nor blocking | No |
-| `global/AGENTS.md` | Every skill and every agent with cases | Yes |
+`node evals/run.mjs validate` is free and offline, and PR CI runs it through `bin/check`.
 
-On an open PR, run it once more after the last fix, if a fix touched any of these, and not
-after each fix. A plain rebase does not count.
+- **Outdated baseline** (exit 20): expected after editing cases. `bin/check` passes and CI warns.
+  Nothing is due: leave the baseline as it is in a skill PR.
+- **Broken eval data** (exit 4): fails CI. Fix it.
+- Never edit a baseline by hand. When you delete a skill, an agent or its evals, delete its baseline too.
 
-## Check the data first
+## New or edited cases
+
+Run just those, once, to see whether they work. The result is information and blocks nothing.
+An agent's name works wherever a skill's does.
 
 ```sh
-node evals/run.mjs validate
+OUT="$(mktemp -d)/cases"
+node evals/run.mjs run "$OUT" <name>:<id> [<name>:<id> ...]
+node evals/run.mjs grade "$OUT"
+node evals/run.mjs report "$OUT"
 ```
 
-Free and offline; run it while writing cases, and PR CI runs it too. It fails on a broken case
-or a broken or stale baseline, naming the file, case id and rule (the rules are in
-`README.md`, "Skill evals"). `gate` and `baseline` stop on a broken case before any
-session, but not on a stale baseline: refreshing it is their job (below). So a branch that
-changes a skill's cases fails `validate` until its baseline is refreshed and committed.
+- Name every case: with no selector, `run` runs every skill.
+- Give `grade` no selector. It grades what is in `$OUT` and does not take `<name>:<id>`.
+- Held-out cases stay out: pass no `--held-out`. Without it a held-out id selects nothing,
+  with no message.
 
-## Run it
+## Measuring `main` by hand
+
+Only when the user asks. This stands in until the daily run is built: it runs each skill 3 times
+(roughly $5-30 notional each) and calls a mean below the baseline's minimum a regression.
+
+In a checkout with nothing uncommitted or untracked, at `origin/main` after a fetch:
 
 ```sh
 OUT="$(mktemp -d)/gate"
-node evals/run.mjs gate "$OUT" --base origin/main
+node evals/run.mjs gate "$OUT" --base <last-measured-commit> --auto-targeted
 ```
 
-Keep `$OUT`: the baseline refresh reuses it.
+Nothing records the last measured commit: ask the user for it, and tell them which commit you
+measured. Don't work one out from the baselines: edits merged before a baseline moved may never have
+been measured, and the gate would skip them without a word.
 
-A skill costs roughly $5-30 notional and a change that reaches everything a little over $200;
-the gate prints its own estimate before it runs.
-
-It prints the affected skills and agents and a rough cost estimate, runs each 3 times
-(held-out cases included), grades, and writes `gate.md` and `gate.json` to the out dir. Skill
-and agent results share one table, with a `Kind` column.
+`--auto-targeted` runs only the skills and agents edited since then; `gate.md` lists the affected
+ones it did not run. An edit to `global/AGENTS.md` reaches every skill and agent, and this command
+does not measure that reach. Doing so takes `--confirm-full` in place of `--auto-targeted` (a little
+over $200): ask first.
 
 | Exit | Meaning | Do |
 | --- | --- | --- |
-| 0 | Passed, or a regression was overridden | Continue |
-| 1 | Regression, or a skill or agent missing graded runs (`incomplete`) | Stop; see below |
+| 0 | Passed, nothing was edited so nothing ran, or a regression was overridden | Move baselines, below |
+| 1 | Regression, or a skill or agent missing graded runs (`incomplete`) | Stop. Regression: below. Incomplete: offer a rerun; an override does not cover it |
 | 2 | Usage error (bad `--base`, bad arguments) | Fix the command |
-| 3 | The change reaches everything and nothing ran | Ask the user: a full suite, an auto-targeted run, or a hand-picked one (below). Rerun with `--confirm-full`, `--auto-targeted` or the chosen names only after their answer |
-| 4 | Invalid eval data (for example a duplicate case id), a setup error (for example a missing instructions file), or an internal error | Fix the cause; do not proceed |
+| 3 | Only `global/AGENTS.md` calls for a run; nothing ran | Ask the user |
+| 4 | Invalid eval data, a setup error or an internal error | Fix the cause; do not proceed |
 
-An exit 1 is a block, not a verify failure. Never fix and rerun it, and never spawn a
-debugger on it: stop and ask the user.
+### Move baselines
 
-- **Regression:** stop and offer `--override "<reason>"`. Never override unasked. The reason
-  lands in the PR body.
-- **Incomplete:** a skill or agent did not produce 3 clean graded runs of every case (an errored or
-  peeked run does not count). An override does not cover it; offer a rerun of the gate.
-
-## Targeted run
-
-A change that reaches everything has three ways to run, each 3 times per skill or agent with
-held-out cases:
-
-| Run | Command | Runs |
-| --- | --- | --- |
-| Full | `gate "$OUT" --base origin/main --confirm-full` | Every skill and agent with cases |
-| Auto-targeted | `gate "$OUT" --base origin/main --auto-targeted` | Only the skills and agents the diff edits |
-| Hand-picked | `gate "$OUT" <name> [<name> ...] --base origin/main` | Only the named skills and agents |
-
-`--auto-targeted` with names runs both; `--confirm-full` with either is a usage error. An
-auto-targeted run that finds no edited skill or agent with cases runs nothing. Exit 3 applies only
-when `AGENTS.md` changed: without that, such a run exits 0. Name whole skills or agents; a `name:id`
-case selector, an unknown name or an agent without cases is a usage error. When something ran, `gate.md` opens
-with a "Targeted run" line naming the affected ones that were **not** run, and `gate.json` carries
-`targeted: true`, `targetedBy` (`chosen`, `auto` or `both`) and `notRun`.
-
-Use a targeted run after an exit 3 when the user prefers it over a full suite: an `AGENTS.md` edit
-whose effect is local to a few of them. Use `--confirm-full` when the change could move any of them,
-or the user wants full coverage. Never pick a targeted run unasked; the not-run list goes into the
-PR body unedited.
-
-## Baselines
-
-The gate never writes baselines. Its `refresh` list (also in `gate.md`) names skills and agents whose
-baseline is missing or stale, or whose regression was overridden. For those, run the
-refresh against the gate's out dir and commit `evals/baselines/` with the change:
+A baseline moves only for new or edited cases, a new skill or agent, or a drop the user accepts.
+The `refresh` list in `gate.md` also names improvements: leave those. A `cases changed` verdict
+compares no scores, so before moving that baseline, show the user its old pass rate (in the baseline
+file) and the new one.
 
 ```sh
-node evals/run.mjs baseline "$OUT" <skill> [<skill> ...]
+node evals/run.mjs baseline "$OUT" <name> [<name> ...]
 ```
 
-An agent's name works wherever `<skill>` does. A skill with no baseline yet, or whose verdict was
-`cases changed`, keeps the gate's 3 runs as its baseline, with no new runs, provided they were
-complete and the skill (its cases included; for an agent, also its definition and delegates),
-`AGENTS.md` and models are unchanged since; otherwise it runs 3 fresh. Every other skill, a
-regression or improvement among them, runs 3 fresh. A skill that does not end with 3 clean graded
-runs of every case, or a name with no cases, is refused with its reason, no file is written for it,
-and the command exits 1: rerun it.
+For new or edited cases and new skills this keeps the gate's 3 runs, if run from the same
+unchanged checkout; an accepted drop runs 3 fresh. It refuses a name without 3 clean graded runs
+of every case (exit 1): rerun it. Commit `evals/baselines/` in a PR of its own, with `gate.md` in
+the body.
+
+## A regression on `main`
+
+Stop and ask the user. Never rerun, override or fix it unasked, and never spawn a debugger on it.
+The choices:
+
+- **Fix it** in a new PR.
+- **Accept the drop**, with the user's reason: move that baseline (above) and put the reason in
+  its PR body. `--override "<reason>"` records it in `gate.md`, but only by running the gate
+  again.
 
 ## Held-out cases
 
@@ -120,11 +101,6 @@ id only. The files the grader works from in the out dir still hold its text, und
 
 The sessions' own transcripts under `~/.claude/projects/` hold it too, the grader's in full.
 Never open or search any of these; read the out dir through `report`, `gate.md` and `gate.json`.
-
-## PR body
-
-Paste the contents of `gate.md` into the PR body as its own section. A later run replaces
-that section.
 
 ## Another repo
 
@@ -160,9 +136,14 @@ skill-evals gate "$OUT" --base origin/main
 ```
 
 - Exit 0: go on below.
-- Exit 1: stop and ask. Never rerun or pass `--override "<reason>"` unasked.
+- Exit 1: a regression, or missing graded runs (`incomplete`). Stop and ask, and spawn no
+  debugger on it. Never rerun or pass `--override "<reason>"` unasked; an override does not cover
+  `incomplete`.
 - Exit 3: nothing ran. Ask before `--confirm-full`, `--auto-targeted` or naming skills.
 - Exit 2 or 4: fix the command, setup or eval data.
+
+Never pick a targeted run (`--auto-targeted` or named skills) unasked. Its `gate.md` lists what
+did not run; keep that list in the PR body.
 
 After exit 0:
 
@@ -178,4 +159,4 @@ sessions' transcripts; read results through `skill-evals report`, `gate.md` and 
 
 ## DRY_RUN
 
-Under `DRY_RUN=1`, report `[DRY_RUN] would: run the eval gate` and run nothing.
+Under `DRY_RUN=1`, run no paid eval command; report `[DRY_RUN] would: <command>`.

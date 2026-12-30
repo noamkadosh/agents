@@ -4,17 +4,21 @@
 
 **Agent review check**: the required check, `agent-review`, by which the reviewer App says that an agent reviewed a PR's latest commit and nothing blocking is open.
 
-**Baseline**: the tracked summary of a skill's or agent's eval results from a 3-run pass (pass rates with their min and max, median cost and turns, the run and grader models, the commit). What a change is compared against.
+**Baseline**: the tracked summary of a skill's or agent's eval results (pass rates, cost and turns, models, commit) that later results are compared against. In this repo it is a fixed bar: it moves only for new or edited cases, a new skill, or a drop the user accepts.
 
 **Candidate**: an improvement to the agent setup that an agent suggested and that has no home yet (a lint rule, hook, skill, generator or `AGENTS.md` entry). It is open until it is implemented, filed or ignored, ticked in the brief, or 14 days old.
 
 **Context budget**: the size limits CI enforces on text loaded into every agent session: bytes for the global `AGENTS.md`, characters for each hand-authored skill description.
 
+**Daily eval run**: the scheduled measurement of `main` in this repo: the evals of each skill and agent that changed since it was last measured, compared with its baseline. Decided in ADR 23, not built yet (#28).
+
 **Drift**: bookkeeping that no longer matches reality (a stale spec, a moved branch, a missing label). Repaired and mentioned, never a reason to refuse.
 
 **Escape hatch**: an inline comment or attribute that suppresses one lint finding at one site, and must state its reason (`ast-grep-ignore: <rule-id> -- <reason>`, `@ts-expect-error -- <reason>`, `#[expect(<lint>, reason = "…")]`). A suppression without a reason is itself a finding.
 
-**Eval gate**: the local step run once before a PR, and once after its last fix if a fix touched what it covers, that reruns the evals a branch affects, compares them with their baselines, and blocks on a regression unless overridden.
+**Eval gate**: the local step, in a repo that documents one, run once before a PR and once after its last fix if a fix touched what it covers. It reruns the evals a branch affects, compares them with their baselines, and blocks on a regression unless overridden. This repo has none (ADR 23).
+
+**Eval history**: a machine's own record of every measurement: what was measured, when, the score and the verdict. It is what decides whether something changed since. Not built yet (#28).
 
 **First-push verdict**: whether the first CI run of a PR passed, judged from its jobs. A cancelled run with a failed job is a fail; a cancelled run without one has no verdict.
 
@@ -22,11 +26,11 @@
 
 **Gate**: a named point where automation stops until a stated condition is met, placed before an action that leaves the machine or can't be undone. The done-gate, which checks an agent's work rather than a request, is the one exception.
 
-**Global skill**: a skill installed for every repo on a machine, the hand-authored ones from `skills/` or a pinned third-party set. The eval gate covers the hand-authored ones in this repo.
+**Global skill**: a skill installed for every repo on a machine, the hand-authored ones from `skills/` or a pinned third-party set. The daily eval run covers the hand-authored ones in this repo.
 
-**Green stamp**: the working-tree hash (tracked files plus untracked, non-ignored ones) a full `bin/check` writes into the worktree's git dir when it exits 0. The done-gate compares against it, and also accepts the **eval-due record**, the same hash written when a stale eval baseline is all a full run fails on; a partial `bin/check <job>` writes neither.
+**Green stamp**: the working-tree hash (tracked files plus untracked, non-ignored ones) a full `bin/check` writes into the worktree's git dir when it exits 0. The done-gate compares against it; a partial `bin/check <job>` writes none. The done-gate also still accepts the **eval-due record**, the same hash in a second file, which `bin/check` here no longer writes.
 
-**Held-out case**: an eval case kept out of normal iteration, so a skill or agent is not tuned to it; only the eval gate and baselines run it.
+**Held-out case**: an eval case kept out of normal iteration, so a skill or agent is not tuned to it; only the daily eval run, an eval gate and baselines run it.
 
 **Main**: the session that planned an item shipping as several PRs. It starts a session per part, follows them and closes the item.
 

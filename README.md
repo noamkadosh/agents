@@ -194,10 +194,11 @@ since the rest can quote a tool call. A repo rules file that exists and cannot b
 and the call goes ahead.
 
 The done-gate (`agent-guard subagent-stop`, ADR 6) holds `developer` and `debugger` to a green
-`bin/check`, or one that fails only on a stale eval baseline, in every repo they wrote to, including
-the common shell writes (ADR 6 lists those it misses), and in the session's repo when no write is
-found. A write in a removed worktree only logs a warning, if no other repo is left to check. A script on an interpreter's input counts only when
-nothing else does.
+`bin/check` in every repo they wrote to, including the common shell writes (ADR 6 lists those it
+misses), and in the session's repo when no write is found. A write in a removed worktree only logs a
+warning, if no other repo is left to check. A script on an interpreter's input counts only when
+nothing else does. In this repo an outdated eval baseline leaves `bin/check` green, and it writes no
+eval-due record. The done-gate still accepts such a record until a later part of #28.
 
 A heredoc body is data to the rules unless the command it is written on, or a later one in that
 pipeline, is a shell that may read it. An unquoted body still has its `$(…)` and backticks
@@ -424,7 +425,8 @@ item's spec and tickets to `.scratch/<name>/` in the worktree, and they are neve
 ## Skill evals
 
 Each skill's `evals/evals.json` holds cases a headless `claude` session runs and a grader
-scores. Run from this checkout, as `node evals/run.mjs <command> <out-dir> [skill[:id] ...]`:
+scores. Run from this checkout, as `node evals/run.mjs <command> <out-dir> [skill[:id] ...]`.
+This repo runs no eval gate before a PR: `docs/agents/eval-gate.md` says what to do instead.
 
 | Command | What |
 | --- | --- |
@@ -435,7 +437,7 @@ scores. Run from this checkout, as `node evals/run.mjs <command> <out-dir> [skil
 | `summary` | Pass rate (mean, min, max), median cost and turns per skill |
 | `baseline <skills>` | Run 3 times with held-out cases, grade, write `evals/baselines/<skill>.json` (tracked); needs at least one skill. A skill that does not end with 3 clean graded runs of every case is refused (exit 1). Pointed at a gate's out dir, a skill with no baseline, or whose cases changed, keeps the gate's 3 runs as its baseline, if complete and made against the same skill (cases included), `AGENTS.md` and models, and runs nothing more |
 | `compare` | Verdict against the baseline: `regression` (mean below the baseline's minimum), `improvement`, `unchanged`, `cases changed`, `no baseline` |
-| `gate [names] --base REF [--confirm-full] [--auto-targeted] [--override REASON]` | Compare the branch's diff against `REF` (default `origin/main`), run the affected skills and agents 3 times each, held-out included, and print a markdown section for the PR body, with one table that says which is which. Named skills or agents run instead of the affected ones, `--auto-targeted` runs only what the diff edits (plus any named), and the section lists the affected ones left out as not run. `--confirm-full` with names or `--auto-targeted` is a usage error |
+| `gate [names] --base REF [--confirm-full] [--auto-targeted] [--override REASON]` | Compare the branch's diff against `REF` (default `origin/main`), run the affected skills and agents 3 times each, held-out included, and print a markdown section (a project repo puts it in the PR body), with one table that says which is which. Named skills or agents run instead of the affected ones, `--auto-targeted` runs only what the diff edits (plus any named), and the section lists the affected ones left out as not run. `--confirm-full` with names or `--auto-targeted` is a usage error |
 
 - **Settings:** `EVAL_MODEL` runs the cases (default `sonnet`); `EVAL_GRADER_MODEL` grades
   them (default `opus`, so by default a model does not grade itself on a skill; `reviewer`,
@@ -471,12 +473,12 @@ scores. Run from this checkout, as `node evals/run.mjs <command> <out-dir> [skil
 - **Exit codes:** 0 ok or overridden, 1 regression, incomplete (a skill without 3 clean graded
   runs of every case; an override does not cover it) or a refused baseline (incomplete, or no cases), 2 usage error, 3 full run unconfirmed
   (nothing ran), 4 invalid eval data, a setup error (for example a missing instructions file) or an
-  internal error, 20 from `validate` when a stale baseline is all that is wrong (`bin/check` reads it).
+  internal error, 20 from `validate` when a stale baseline is all that is wrong (this repo's `bin/check` then passes, and warns in CI).
 - **Clean runs:** a run that errored or read an `evals/` directory is left out of the summary
   and counted as skipped; each case is scored against its own assertions.
-- **Baselines:** the gate never writes them. Its output lists skills to `refresh`; the calling
-  skill runs `baseline <gate out-dir> <skills>` and commits the files with the change. The
-  procedure to follow, once before a PR and once after its last fix if a fix touched what it covers, is in `docs/agents/eval-gate.md`.
+- **Baselines:** the gate never writes them. Its output lists skills to `refresh`, and
+  `baseline <gate out-dir> <skills>` writes them. A project repo commits them with the change.
+  This repo does not refresh them in a skill PR; when one moves is in `docs/agents/eval-gate.md`.
 - **Costs:** by the gate's own estimate, a skill times 3 runs is roughly $5-30 notional and
   a full suite times 3 a little over $200. On a subscription the real cost is the usage window and wall time. The gate prints
   a rough estimate before it runs (baseline medians, about $3 a run where there is no

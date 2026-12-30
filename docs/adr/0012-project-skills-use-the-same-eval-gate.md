@@ -3,6 +3,7 @@
 - Status: accepted
 - Date: 2026-12-22
 - Context: #981.
+- Amended: 2026-12-29 (#28): this repo's own gate is gone ([ADR 23](0023-skill-evals-run-daily-on-main.md)). Project skills keep it. The new rule for what counts as a regression reaches them with a later part of #28; until then the old one applies.
 
 ## Context
 
